@@ -1,0 +1,164 @@
+# Catatan Perbaikan Blaze Core Game Tools
+
+Tidak ada perubahan desain, tema, warna, atau fitur. Semua perubahan dikerjakan langsung di source asli.
+
+## Penyebab tombol Shizuku tidak bisa ditekan
+`assets/index.html`: variabel `BR` (jembatan ke native) dideklarasikan di dalam IIFE X-Lab, tetapi dipanggil dari
+scope global (tombol Shizuku, Game Space, game_launch, adb_open). Setiap klik melempar `ReferenceError: BR is not defined`.
+Perbaikan: `var BR=window.BR={...}`. Error serupa pada `bat` (HUD Game Space) diperbaiki lewat `window.pxBat`.
+
+## File yang diubah
+| File | Perubahan |
+|---|---|
+| `app/src/main/assets/index.html` | `BR` global, `bat` lintas-scope, label `SHIZUKU AKTIF` (+terjemahan), anti-dobel-ketuk, `pxInsets()`, semua `env(safe-area-inset-*)` -> variabel `--sat/--sar/--sab/--sal`, blok CSS responsif `<style id="px-fit">` |
+| `.../adb/ShizukuHelper.kt` | `onTap`: buka app Shizuku / Play Store (`moe.shizuku.privileged.api`) / browser; deteksi status = ping binder + izin; dedupe status |
+| `.../MainActivity.kt` | Edge-to-edge, kirim inset ke web, polling status Shizuku 2 dtk, dukung rotasi |
+| `.../perf/BlazeBridge.kt` | Toast bila tidak ada app yang bisa dibuka; orientasi kembali bebas setelah Game Space |
+| `app/src/main/AndroidManifest.xml` | Orientasi tidak dikunci, resizeable, adjustResize, `<queries>` Play Store + browser |
+| `app/src/main/res/values-v28/styles.xml` (baru) | Cutout `shortEdges` |
+| `app/src/main/res/values-v30/styles.xml` (baru) | Cutout `always` |
+
+## Catatan teknis
+- Tombol berubah jadi "SHIZUKU AKTIF" hanya bila layanan hidup DAN izin sudah diberikan. Layanan hidup tanpa izin tetap "Aktifkan" (ketuk = minta izin).
+- Kotlin belum dikompilasi di lingkungan pengerjaan (tanpa Android SDK). Jalankan build lalu periksa log.
+
+## Animasi (native, tanpa pustaka luar)
+GSAP, ScrollTrigger, Lenis, dan Motion sudah diganti. Tidak ada lagi file `assets/vendor/`, unduhan CDN, atau langkah unduh di build.
+- **Smooth scroll** (pengganti Lenis): `requestAnimationFrame` untuk mouse wheel (posisi mengejar target, bebas-framerate), tween untuk anchor `#id` dan `pxScrollTo()`. Touch/keyboard tetap native. Di tepi atas/bawah wheel dilepas ke native. CSS `scroll-behavior:smooth` jadi cadangan bila JS mati. Scroll tidak dikunci.
+- **Card** (pengganti Motion): fade-in + slide-up lewat CSS Animation, delay bertahap (70 md/card) dari IntersectionObserver. Konten yang dirender ulang tidak mengulang animasi.
+- **Hover/tekan**: CSS Transition (naik 4px, scale 1.012, bayangan + glow). Sentuh: scale saat ditekan.
+- **Judul per kata** (pengganti GSAP + ScrollTrigger): IntersectionObserver + CSS (fade-in + slide-up, stagger 70 md/kata). Hanya jalan saat judul terlihat, memakai transform sehingga layout tidak bergeser.
+- `prefers-reduced-motion` mematikan semua animasi. Bila JS gagal, kelas penyembunyi dilepas otomatis agar tampilan tidak kosong.
+
+## Update 2 (biru B, pantauan, geser layer)
+- **Biru Laut** kini persis biru gambar B (`#0130f8`), warna polos tanpa gradasi. Teks/ikon memakai `#4a6dff` agar tetap terbaca di latar gelap.
+- **Kotak pantauan** (CPU, RAM, Penyimpanan, Jaringan) diperbesar jauh: kartu lebih tinggi, cincin CPU 136px, angka 44-52px, bar lebih tebal.
+- **Geser layer**: animasi 0,3 detik. Satu geseran = satu layer; geser sekeras apa pun dari layer 1 hanya ke layer 2, lalu layer 3 (dan sebaliknya), tidak lagi meloncat. Ketuk menu bawah juga 0,3 detik.
+  Penyebabnya: scroll-snap bawaan browser bisa melewati layer saat di-fling; kini geseran dikendalikan JS (maksimal 1 layer dari layer awal).
+
+## Update: logo, animasi premium, dan optimasi performa
+
+**Logo BlazeCore**
+- Ikon peluncur: huruf B (vektor hasil trace logo asli) di `res/drawable/ic_fg.xml`, plus lapisan monokrom untuk ikon bertema Android 13+.
+- Splash pembuka: lockup "BLAZE CORE" (masker PNG di `<style id="px-logo">`) tampil ±0,85 dtk lalu memudar saat card mulai masuk. Dilewati bila Reduce Motion aktif.
+- Slot logo kartu Game Corner (`#gcLogo`): huruf B mengikuti warna aksen tema.
+
+**Animasi** (semua hanya `transform/opacity/scale`, jalan di compositor)
+- Pembukaan: logo -> header/nav -> card satu per satu (fade + slide-up + scale-in, stagger 65 ms).
+- Tombol: scale .96 saat ditekan + ripple dari titik sentuh, kembali halus. Dipasang di `pointerdown` agar instan.
+- Card interaktif (`.gi`, `#svc`, `.mode`, `.opt`, `.lr`, `.lg`): scale .97 + elevasi + kembali dengan spring. Card non-interaktif tidak bereaksi.
+- Memakai properti CSS `scale` (bukan `transform`) sehingga skew/posisi bawaan elemen tidak tertimpa.
+- Reduce Motion: mengikuti `prefers-reduced-motion` dan pengaturan "Hapus animasi" Android (dibaca native, dikirim ke halaman saat dibuka/kembali).
+
+**Performa**
+- Loop `requestAnimationFrame` abadi (hanya untuk FPS HUD yang tak dipakai di APK) -> hanya jalan saat HUD FPS benar-benar tampil.
+- `applyLang()` tiap detik (jalan-ulang seluruh DOM + bongkar/pasang judul) -> hanya bila bahasa bukan Indonesia, versi ringan, dan ditunda saat pengguna sedang scroll/sentuh.
+- `seg()` tidak lagi membangun ulang `innerHTML` tiap detik; timer sesi berbasis jam dinding; semua interval berhenti saat halaman tersembunyi.
+- Pindah ke tab Lobi: panggilan native berat (`gameInfo`/`UsageStats`) ditunda sampai slide selesai dan di-cache 15 dtk; daftar game hanya dirender bila berubah.
+- Native: WebView di-pause saat Activity tidak terlihat (`onStop/onStart`), WebView dilepas di `onDestroy` (anti-leak), pemulihan bila proses renderer dimatikan sistem, `hardwareAccelerated` eksplisit.
+- Hasil ukur di Chromium (CPU 4x lebih lambat, 10 dtk idle): waktu script 145 ms -> 23 ms (Indonesia), 144 -> 68 ms (Inggris).
+
+Catatan: kode Kotlin belum dikompilasi di lingkungan pengerjaan; build via `gradle assembleDebug`.
+
+## Update 3 (Game Space sesuai referensi + BLAZE CORE + immersive)
+- **Logo**: teks "GAME CORNER" di kiri atas Game Space diganti logo BLAZE CORE (aset PNG logo yang sama dengan splash, dipakai lewat variabel CSS `--pxlogo`, warna putih-merah + glow). Posisi/ukuran mengikuti slot logo referensi.
+- **Immersive fullscreen**: `MainActivity.setImmersive()` menyembunyikan status bar + navigation bar saat Game Space dibuka (geser dari tepi memunculkan sementara), dipulihkan saat ditutup/ditinggalkan, dan disembunyikan lagi bila fokus jendela kembali. Dipanggil dari `BlazeBridge` (`orient`).
+- **Tombol berfungsi**: pengaturan game (kartu & tab 4) membuka detail game di atas Game Space; tombol grid berpindah ke game berikutnya; tab Performa/Baterai menampilkan data asli dari `BlazeCore.stats()` (N/A bila tak terbaca); tombol LUNCURKAN tetap membuka game; Power keluar dan memulihkan bar.
+- Efek tekan (scale) + glow merah pada LUNCURKAN dan tombol Game Space (transform/filter saja, ringan).
+- Tidak ditambahkan angka karangan: pengisi "80 / 560" dan "⚡80" pada referensi tidak ada di data perangkat, jadi tidak dibuat.
+- Kotlin belum dikompilasi di lingkungan pengerjaan; jalankan build dan periksa log.
+
+## Update 4 (perbaikan layar, aktivasi 3 level, X-Lab besar, proteksi seleksi teks)
+**Layar Game Space**
+- Penyebab layout rusak: `<header>` dan `<nav>` Game Space tertimpa CSS global `header{}` (latar gelap, tinggi 64px) dan `nav{}` (fixed di bawah, clip-path). Diganti `<div>` + `role="navigation"`; tab tidak lagi terpotong.
+- Aksen Game Space dikunci merah BLAZE CORE (`.gsp{--accent:#ff3a1d}`), tidak ikut tema abu-abu. Logo turun ke posisi referensi, kartu game lebih gelap/hangat dengan cahaya merah di bawah, kartu KECEPATAN CPU dilebarkan (teks tidak terpotong), ID tidak lagi tertutup kartu.
+
+**Aktivasi 3 level (`window.PXACT`, disimpan di localStorage `px-act`)**
+- LV1 AWALAN: fitur dasar (Game Space, Kustomisasi Bidik, ANGLE).
+- LV2 LANJUTAN: syarat Shizuku aktif. Membuka DPI, Sensitivitas, Akselerator Sentuh, Surface, Bersihkan Cache, dan menu Pengaturan Performa di Game Space.
+- LV3 AKTIVASI AKHIR: syarat Akses Penggunaan + "Tampil di atas aplikasi lain" (izin asli, dibaca native lewat `BlazeCore.perms()`, disegarkan tiap aplikasi dibuka kembali). Membuka Optimalkan GoPhone dan Pemantauan ROG.
+- Level tertinggi yang dicapai disimpan, jadi tidak kembali ke LV1 saat aplikasi dibuka. Fitur terkunci menampilkan badge "LV n", tidak bisa dinyalakan, dan otomatis dimatikan bila level belum cukup.
+- Lembar "Aktivasi BLAZE CORE": ketuk indikator LVL di Game Space, kartu Level Lingkungan di Profil, atau tab Pengaturan Game Space.
+
+**X-Lab**: kartu diperbesar (padding, tinggi min. 168px, ikon 68px dalam tile, judul 21px, deskripsi 15px, jarak 18px), grid otomatis 1 kolom di HP dan 2+ kolom di layar lebar.
+
+**Proteksi seleksi teks**: CSS global `user-select:none` + `-webkit-touch-callout:none`, ditambah guard JS (`selectstart`, `contextmenu`, `dragstart`). Dikecualikan: ID (`#uid`, `#gspId`), input, textarea; ID tetap bisa ditahan, muncul handle, dan Copy.
+
+Tes di Chromium headless lolos: kunci LV, naik LV1→2→3, penyimpanan setelah reload, dan user-select. Kotlin belum dikompilasi.
+
+## Update 5 (App Selector asli + animasi sentuh seluruh tombol)
+
+### App Selector (bottom sheet slide-up, referensi video)
+- **Tombol**: "Tambah Game" di Lobi dan tombol grid di Game Space membuka App Selector (overlay slide-up 0,5 dtk, latar digelapkan, tutup dengan X / ketuk latar / tombol Back). Bila Game Space dibuka tanpa game, App Selector langsung terbuka.
+- **Isi**: judul APP SELECTOR, ikon, "N Ditambahkan", kolom "Cari Aplikasi" (real-time, berdasarkan nama), tab Semua / Game / Aplikasi / Ditambahkan / Belum Ditambahkan (tab + pencarian bisa digabung). Aksen merah/oranye BLAZE CORE, tidak ikut tema abu-abu.
+- **Data asli, tanpa dummy**: `perf/AppCatalog.kt` memakai `PackageManager.queryIntentActivities(MAIN + LAUNCHER)`: hanya aplikasi yang bisa dibuka dari launcher, tanpa duplikat, tanpa BLAZE CORE sendiri. Ikon asli diambil per baris saat terlihat (lazy, PNG 96px, di-cache) supaya daftar panjang tidak menahan layar. Waktu pakai dari UsageStats bila izin Akses Penggunaan aktif (satu query untuk semua aplikasi); bila belum, baris menampilkan package name + tombol kecil untuk meminta izin.
+- **Package visibility Android 11+**: manifest memakai `<queries><intent MAIN/LAUNCHER>`. **Tidak** memakai `QUERY_ALL_PACKAGES`.
+- **Klasifikasi** (perkiraan, bukan 100% akurat): `ApplicationInfo.category == GAME`, flag `FLAG_IS_GAME` lama, atau Free Fire. Yang tidak pasti masuk "Aplikasi" dan tetap muncul di "Semua".
+- **Switch**: ON = menambah ke Game Space, OFF = menghapus dari daftar Game Space saja (tidak pernah uninstall). Mengetuk baris juga menyalakan/mematikan. Jumlah, tab Ditambahkan, dan daftar Lobi langsung diperbarui. Batas 10 aplikasi mengikuti penghitung "x / 10" yang sudah ada (konstanta `MAXG` di `px-asel-js`).
+- **Penyimpanan**: daftar package name di `localStorage` kunci `px-apps`. Saat aplikasi dibuka dan saat App Selector dibuka, entri yang sudah di-uninstall dibersihkan (`stillInstalled`). Migrasi satu kali: Free Fire yang terpasang tetap ada di Lobi seperti sebelumnya.
+- **LUNCURKAN**: memakai package name aplikasi yang dipilih lewat launcher intent; gagal/tidak ada -> toast, tanpa crash.
+- Menghapus game yang sedang terbuka di Game Space menutup Game Space. Nama aplikasi asli tidak ikut diterjemahkan oleh sistem bahasa.
+- Perubahan perilaku: tombol grid di Game Space sebelumnya berpindah ke game berikutnya; kini membuka App Selector sesuai spesifikasi. Berpindah game lewat daftar Lobi.
+
+### Animasi tombol & sentuhan (seluruh tombol)
+- **Tekan** 110 ms: scale .96 (kartu .97) + opacity turun ringan (x0,86; kartu x0,93, dihitung dari opacity dasar sehingga tombol redup/terkunci tetap proporsional) + ripple dari titik sentuh.
+- **Lepas** 200 ms: kembali ke ukuran/opacity normal dengan easing halus (tanpa overshoot berlebihan; spring pendek hanya untuk kartu).
+- **Glow** tombol utama (LUNCURKAN, Game Space, Tambah Game, `.btn`, `.pill`, tombol aktivasi, tab pengaturan Game Space): cahaya luar + dalam mengikuti warna tema (merah di Game Space); glow dalam tetap terlihat pada tombol ber-clip-path. Cahaya tipis saat diam hanya ditambahkan pada tombol yang tidak ber-clip-path.
+- Hanya `scale/opacity/box-shadow` pada elemen kecil; dipasang di `pointerdown` (tanpa menunda klik); dibatalkan bila jari menggeser >10px. Mati otomatis pada `prefers-reduced-motion` dan "Hapus animasi" Android.
+- Cakupan: seluruh `button`, `[role=button]`, switch, tab navigasi, tab filter, X, kartu/baris yang bisa diketuk, chip waktu main. Daftar elemen yang bisa diklik diperiksa otomatis; yang tidak dianimasikan hanya latar gelap (scrim) dan slider geser.
+
+### File
+`perf/AppCatalog.kt` (baru), `perf/PlayTime.kt` (+`minutesMap`), `perf/BlazeBridge.kt` (+`installedApps/refreshApps/appIcon/stillInstalled`, peluncuran lebih aman), `AndroidManifest.xml` (+queries launcher), `assets/index.html`.
+
+### Pengujian
+Diuji di Chromium dengan `BlazeCore` tiruan (36 skenario App Selector + 16 skenario animasi, termasuk reload & uninstall simulasi). **Kotlin belum dikompilasi dan belum dicoba di perangkat** (tidak ada Android SDK di lingkungan ini): jalankan build, lalu coba pada HP: daftar aplikasi, ikon, waktu pakai, dan LUNCURKAN.
+
+## Update 7 (Swipe halus + transisi layer sesuai video referensi)
+
+Hanya `app/src/main/assets/index.html` yang berubah. Kotlin, manifest, desain, tema, dan fitur lain tidak disentuh.
+
+### Hasil analisis video (header 720x178, 148 frame)
+- Konten halaman bergeser horizontal **mengikuti jari** (1:1); header **diam** selama jari menggeser.
+- Header (judul, subjudul, chip ID / versi / LV + Lanjutan, ikon gear) **crossfade di tempat ±250 ms**, dimulai saat geseran melewati sekitar separuh jalan, bukan saat jari dilepas. Judul tanpa subjudul turun ke tengah vertikal, chip kanan menyesuaikan lebar.
+- Dilepas -> halaman melambat halus ke posisi akhir tanpa overshoot yang terlihat; geseran yang dibatalkan kembali ke posisi awal dengan easing keluar.
+- Urutan halaman di video: Profil - Lobi - "Game-Labs". Di proyek ini tab ketiga bernama **X-Lab**; namanya tidak diubah.
+
+### Pager (diganti: `scrollLeft` -> transform)
+- Posisi halaman = `translate3d` (compositor), bukan `scrollLeft`; tidak ada layout/reflow per frame. `will-change` hanya aktif saat bergerak (`.pager.mv`); saat diam tidak ada layer tambahan dan halaman lain `visibility:hidden` (tidak ada halaman bertumpuk, tidak ada celah kosong).
+- **Mengikuti jari 1:1**, mulai dari titik kunci arah (slop 8 px). Arah dikunci: dominan vertikal -> scroll native tidak diganggu; dominan horizontal -> geser halaman.
+- **Dilepas**: tujuan ditentukan oleh jarak + kecepatan (proyeksi 140 ms; komit bila >= 25% lebar, atau lemparan > 0,32 px/ms dan > 14 px). Lemparan berlawanan arah = batal. Geseran pendek = kembali. Maks. 1 layer per geseran.
+- **Spring snap** (bentuk tertutup, bebas-framerate): frekuensi 17 rad/s, redaman 0,84; sampai 99,5% sekitar 220-270 ms, overshoot < 1% (±3 px). Kecepatan jari diwariskan ke spring; ketuk tab beruntun melanjutkan kecepatan yang sama.
+- Rubber-band di tepi (layer pertama/terakhir), maksimal 14% lebar, lalu kembali dengan spring.
+- Fade ringan: halaman yang keluar/masuk turun sampai opacity 0,78 (`PXC.fade`).
+- Tombol navigasi bawah memakai spring yang sama (satu mekanisme untuk gesture dan tombol). `goTo(i)` tetap tersedia untuk kode lain (anchor, dsb.).
+- Tidak mengganggu: scroll vertikal, `input/textarea/select`, elemen `touch-action:none` (slider), kontainer scroll horizontal, `[data-noswipe]`. Ketukan dengan getaran jari < 8 px tetap menjadi klik; klik setelah geseran ditelan 350 ms (tidak ada tombol tertekan tanpa sengaja).
+- Reduce Motion (`prefers-reduced-motion` / "Hapus animasi" Android): halaman tetap mengikuti jari, tetapi snap seketika dan tanpa crossfade.
+
+### Header (satu mekanisme untuk semua halaman)
+- `setTab(i)` dipanggil saat geseran melewati ±50% (histeresis 44-56% supaya tidak bolak-balik) atau saat tombol ditekan. Mengganti: judul (ghost lama keluar + judul baru masuk), subjudul "By Blaze Core" (Lobi), chip ID / LV / Versi, ikon gear, dan menyalin ID/level terbaru.
+- Animasi header memakai Web Animations API (opacity + transform, 260 ms, easing `cubic-bezier(.22,1,.36,1)`), blur dihapus. `PXC.drift = 10` px menggeser judul/chip sedikit searah geseran; **ubah ke 0** untuk crossfade murni persis seperti video.
+- Ikon gear tidak lagi `display:none` mendadak: memudar + mengecil, dan chip kanan bergeser (transform) mengisi/melepas slotnya, tanpa lompatan layout.
+- Perbaikan kecil: panggilan pertama `setTab(0)` kini dijalankan saat start, sehingga perpindahan pertama dari Profil pun beranimasi (sebelumnya dilewati).
+
+### Komponen halaman
+- Card, ikon, dan teks ikut bergerak bersama halaman (satu layer). Saat halaman Lobi/X-Lab pertama kali muncul lewat geseran/tombol, card dan judul langsung tampil bersama halaman (`window.pxReveal`) dan tidak lagi masuk satu per satu dengan delay bertahap; animasi pembukaan aplikasi (Profil) tidak berubah. Kembalikan dengan `PXC.reveal=false`.
+
+### Parameter (objek `PXC` di awal blok pager, satu tempat)
+`hdr:260` ms, `drift:10` px, `lock:8` px, `commit:.25`, `flick:.32` px/ms, `proj:.14` s, `rb:.14`, `wn:17`, `z:.84`, `vmax:7`, `fade:.22`, `reveal:true`.
+
+### Pengujian (Chromium headless, viewport 390x844, sentuhan nyata lewat CDP)
+Lulus: geser lambat 45% (komit), geseran pendek 60 px (kembali), flick cepat (komit), lemparan keras (tetap 1 layer, lalu layer 3), rubber-band kedua tepi, lemparan berbalik (batal), histeresis header, ketuk tab (224-268 ms, overshoot 0,77%, tanpa celah kosong di setiap frame, hanya 1-2 halaman terlihat), ketuk tab beruntun, menangkap halaman yang sedang bergerak, rotasi layar, Reduce Motion, scroll vertikal normal, geser di atas slider tidak memindahkan halaman, klik tombol normal, klik tidak terpicu setelah geseran, tombol Lobi (Tambah Game) berfungsi. Dengan CPU diperlambat 4x: median frame 16,7 ms (60 FPS), p95 33 ms.
+**Belum diuji di perangkat Android sungguhan** (WebView asli, RAM terbatas) dan Kotlin tidak berubah/belum dikompilasi di sini. Coba pada HP: geser pelan, geser cepat, lepas sebelum batas, ketuk tab, scroll vertikal, dan semua tombol.
+
+## Update 9 (Pusat Kontrol menggantikan App Selector di Game Space)
+
+Hanya `app/src/main/assets/index.html` yang berubah (CSS `<style id="px-cc">`, panel `#gzcc` di dalam `.gz`, JS kecil di dekat `#gspApps`).
+
+- **Tombol 9 titik** di Game Space kini membuka panel **Pusat Kontrol** (slide-up 0,32 dtk, latar digelapkan, ikon tab Pengaturan menyala selama panel terbuka). Tutup dengan X, ketuk latar gelap, tombol Back, atau menekan tab/Power.
+- **Isi (4 kartu, mengikuti referensi)**: VISUAL · Pengatur DNS & Latensi (saklar MATI/HIDUP), VISUAL · Monitor Sesi (saklar MATI/HIDUP), KONFIGURASI · Setelan Sentuhan, KONFIGURASI · Setelan Tampilan. Aksen merah BLAZE CORE; ukuran memakai skala `--p` yang sama dengan layar Game Space.
+- **Fungsi belum dipasang** (sesuai permintaan). Mengetuk kartu hanya menampilkan toast "Fungsi belum dipasang"; status saklar disimpan di `localStorage` kunci `px-cc`.
+- **Tempat memasang fungsi nanti**: objek `window.PXCC.h` (di blok "Pusat Kontrol" dekat `#gspApps`):
+  `PXCC.h.dns=function(on){...}`, `PXCC.h.monitor=function(on){...}` (dipanggil dengan true/false),
+  `PXCC.h.touch=function(){...}`, `PXCC.h.display=function(){...}`.
+- **App Selector tidak dihapus**: hanya tidak lagi dibuka dari tombol 9 titik. Masih dipakai tombol "Tambah Game" di Lobi dan saat Game Space dibuka tanpa game, karena itu satu-satunya cara menambah game. Mau dihapus total? Bilang saja.
+- Diuji di Chromium headless (buka/tutup, saklar, tab, tanpa galat JS). Belum dicoba di HP; Kotlin tidak berubah.

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logo BlazeCore (huruf B): foreground ikon adaptif, 108dp, area aman 66dp. Juga dipakai sebagai lapisan monokrom (ikon bertema Android 13+). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path
+        android:fillColor="#F4F5F7"
+        android:fillType="evenOdd"
+        android:pathData="M79.97,38.74 49.21,38.98 37.04,48.37 31.79,52.69 45.96,52.11 28.00,69.23 60.39,68.99 77.47,55.31 62.15,55.36zM45.64,60.88 49.42,57.58 60.04,57.63 56.79,60.83zM52.49,50.29 56.01,46.80 63.35,46.93 59.99,50.26z"/>
+</vector>

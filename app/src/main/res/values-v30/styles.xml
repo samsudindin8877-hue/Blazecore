@@ -1,0 +1,7 @@
+<resources>
+    <!-- Android 11+: isi layar sampai area poni/cutout di semua tepi (portrait & landscape) -->
+    <style name="AppTheme" parent="@android:style/Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowBackground">@color/ic_bg</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">always</item>
+    </style>
+</resources>

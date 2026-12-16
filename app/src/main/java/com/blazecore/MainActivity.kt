@@ -1,0 +1,182 @@
+package com.blazecore
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.Intent
+import android.content.res.Configuration
+import android.graphics.Color
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.webkit.RenderProcessGoneDetail
+import android.webkit.WebResourceRequest
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import androidx.core.view.WindowInsetsCompat
+import com.blazecore.adb.AdbState
+import com.blazecore.adb.ShizukuHelper
+import com.blazecore.perf.BlazeBridge
+
+class MainActivity : Activity() {
+    private lateinit var web: WebView
+    private val ui = Handler(Looper.getMainLooper())
+    private var resumed = false
+    // true selama Game Space terbuka: status bar + navigation bar disembunyikan (immersive fullscreen)
+    private var immersive = false
+    // Inset terakhir (px CSS): atas, kanan, bawah, kiri
+    private var insets = floatArrayOf(0f, 0f, 0f, 0f)
+
+    /** Cek ulang status layanan Shizuku tiap 2 dtk selama layar tampil (jaring pengaman selain listener binder). */
+    private val shizukuPoll = object : Runnable {
+        override fun run() {
+            if (!resumed) return
+            ShizukuHelper.refresh()
+            ui.postDelayed(this, 2000)
+        }
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(b: Bundle?) {
+        super.onCreate(b)
+        // Layar penuh (edge-to-edge): konten menggambar sampai di bawah status bar / navigation bar / poni.
+        // Batas aman dikirim ke halaman web sebagai --sat/--sar/--sab/--sal sehingga tidak ada elemen terpotong.
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.statusBarColor = Color.TRANSPARENT
+        window.navigationBarColor = Color.TRANSPARENT
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = false
+            isAppearanceLightNavigationBars = false
+        }
+        window.decorView.setBackgroundColor(Color.parseColor("#0b0c0f"))
+
+        web = WebView(this).apply {
+            setBackgroundColor(Color.parseColor("#0b0c0f"))
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true          // localStorage (pengaturan tersimpan)
+            settings.allowFileAccess = false
+            settings.allowContentAccess = false
+            webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest): Boolean {
+                    if (r.url.scheme == "file") return false
+                    runCatching { startActivity(Intent(Intent.ACTION_VIEW, r.url)) }   // tautan luar -> browser
+                    return true
+                }
+                override fun onPageFinished(v: WebView, url: String) { pushInsets(); push(); pushMotion() }
+                // Renderer WebView dimatikan sistem (RAM tipis): bangun ulang layar, jangan ikut menutup aplikasi.
+                override fun onRenderProcessGone(v: WebView, d: RenderProcessGoneDetail): Boolean {
+                    ui.post { if (!isFinishing) recreate() }
+                    return true
+                }
+            }
+            addJavascriptInterface(BlazeBridge(this@MainActivity), "BlazeCore")
+        }
+        setContentView(web)
+
+        ViewCompat.setOnApplyWindowInsetsListener(web) { v, wi ->
+            val bars = wi.getInsets(
+                WindowInsetsCompat.Type.systemBars() or
+                WindowInsetsCompat.Type.displayCutout() or
+                WindowInsetsCompat.Type.ime()
+            )
+            val d = resources.displayMetrics.density
+            insets = floatArrayOf(bars.top / d, bars.right / d, bars.bottom / d, bars.left / d)
+            pushInsets()
+            WindowInsetsCompat.CONSUMED
+        }
+
+        AdbState.listener = { s -> runOnUiThread { web.evaluateJavascript("window.pxAdb&&pxAdb('$s')", null) } }
+        ShizukuHelper.listener = { on -> runOnUiThread { web.evaluateJavascript("window.pxShz&&pxShz($on)", null) } }
+        ShizukuHelper.register()
+        if (Build.VERSION.SDK_INT >= 33) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
+        web.loadUrl("file:///android_asset/index.html")
+    }
+
+    /** Immersive fullscreen untuk Game Space. on=true sembunyikan status bar & navigation bar (geser dari tepi memunculkannya sementara),
+     *  on=false pulihkan seperti semula. Dipanggil dari BlazeBridge saat Game Space dibuka/ditutup. */
+    fun setImmersive(on: Boolean) {
+        immersive = on
+        val c = WindowCompat.getInsetsController(window, window.decorView)
+        if (on) {
+            c.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            c.hide(WindowInsetsCompat.Type.systemBars())
+        } else {
+            c.show(WindowInsetsCompat.Type.systemBars())
+        }
+    }
+
+    // Sistem mengembalikan bar setelah dialog/notifikasi/multitasking: sembunyikan lagi selama Game Space terbuka.
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus && immersive) setImmersive(true)
+    }
+
+    private fun pushInsets() {
+        if (!::web.isInitialized) return
+        val (t, r, b, l) = insets.toList()
+        web.evaluateJavascript("window.pxInsets&&pxInsets($t,$r,$b,$l)", null)
+    }
+
+    /** Kirim status "Hapus animasi" Android ke halaman (Reduce Motion). */
+    private fun pushMotion() {
+        if (!::web.isInitialized) return
+        web.evaluateJavascript("window.pxReduce&&pxReduce(${BlazeBridge.isMotionReduced(this)})", null)
+    }
+
+    private fun push() {
+        web.evaluateJavascript("window.pxShz&&pxShz(BlazeCore.shizukuActive());window.pxAdb&&pxAdb(BlazeCore.adbStatus());window.pxPerm&&pxPerm(BlazeCore.perms())", null)
+    }
+
+    override fun onConfigurationChanged(c: Configuration) {
+        super.onConfigurationChanged(c)      // rotasi / lipat-buka / split-screen: WebView otomatis menyesuaikan ukuran
+        if (::web.isInitialized) ViewCompat.requestApplyInsets(web)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        resumed = true
+        ShizukuHelper.refresh()
+        if (::web.isInitialized) { push(); pushMotion(); ViewCompat.requestApplyInsets(web) }
+        ui.removeCallbacks(shizukuPoll); ui.postDelayed(shizukuPoll, 2000)
+    }
+
+    override fun onPause() { resumed = false; ui.removeCallbacks(shizukuPoll); super.onPause() }
+
+    // Layar tidak terlihat: hentikan timer/animasi WebView supaya tidak memakai CPU & baterai di latar belakang.
+    // Memakai onStop/onStart (bukan onPause) agar mode split-screen Android 8-9 tetap berjalan.
+    override fun onStart() {
+        super.onStart()
+        if (::web.isInitialized) { web.onResume(); web.resumeTimers() }
+    }
+
+    override fun onStop() {
+        // bar sistem dipulihkan saat aplikasi ditinggalkan (flag immersive dipertahankan; onWindowFocusChanged menyembunyikannya lagi saat kembali)
+        if (immersive) WindowCompat.getInsetsController(window, window.decorView).show(WindowInsetsCompat.Type.systemBars())
+        if (::web.isInitialized) { web.onPause(); web.pauseTimers() }
+        super.onStop()
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        web.evaluateJavascript("(window.pxBack&&pxBack())===true") { r -> if (r != "true") finish() }
+    }
+
+    override fun onDestroy() {
+        ShizukuHelper.unregister()
+        // lepas referensi ke Activity & bebaskan WebView (hindari memory leak)
+        AdbState.listener = null
+        ShizukuHelper.listener = null
+        ui.removeCallbacksAndMessages(null)
+        if (::web.isInitialized) {
+            web.stopLoading()
+            (web.parent as? android.view.ViewGroup)?.removeView(web)
+            web.removeJavascriptInterface("BlazeCore")
+            web.destroy()
+        }
+        super.onDestroy()
+    }
+}
