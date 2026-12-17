@@ -3,6 +3,7 @@
 ## Update 17: perbaikan build GitHub
 Belum bisa dikompilasi di lingkungan pengerjaan (tanpa Android SDK/internet). Yang dikerjakan: pembacaan menyeluruh semua
 Kotlin/manifest/resource, perbaikan titik berisiko, dan workflow yang selalu menampilkan penyebab gagal.
+- **Penyebab gagal build yang sebenarnya**: `MainActivity.setImmersive()` bentrok dengan `Activity.setImmersive(boolean)` bawaan Android (galat `hides member of supertype`). Diganti nama menjadi `setGameImmersive()` (juga di `BlazeBridge`).
 - `BlazeLogoView.setColors(LogoColors)`: tipe kembalian ditulis eksplisit (`: Unit`), menghindari galat inferensi pada overload.
 - `AdbTcp.connect`: variabel lokal `keys` (sama nama dengan fungsi `keys()`) diganti `kp`.
 - `PerfMonitorService.rebuild`: `addView` memakai variabel lokal non-null, bukan properti nullable.

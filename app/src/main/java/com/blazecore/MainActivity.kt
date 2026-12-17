@@ -113,7 +113,7 @@ class MainActivity : Activity() {
     fun hasNativeSplash(): Boolean = splash != null
 
     /** Dipanggil dari BlazeBridge saat Game Space dibuka/ditutup. */
-    fun setImmersive(on: Boolean) {
+    fun setGameImmersive(on: Boolean) {
         isGameSpaceActive = on
         if (on) enterGameSpaceFullscreen() else exitGameSpaceFullscreen()
     }

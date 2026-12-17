@@ -83,7 +83,7 @@ class BlazeBridge(private val ctx: Context) {
                 (ctx as? Activity)?.requestedOrientation = if (j.optBoolean("land")) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
                                                            else ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
                 // Game Space terbuka = immersive fullscreen; ditutup = status bar & navigation bar dipulihkan
-                (ctx as? com.blazecore.MainActivity)?.setImmersive(j.optBoolean("land"))
+                (ctx as? com.blazecore.MainActivity)?.setGameImmersive(j.optBoolean("land"))
             }
             "shz_open" -> ui.post { if (!ShizukuHelper.onTap(ctx)) toast("Tidak bisa membuka Shizuku, Play Store, atau browser") }
             "dpi", "dpi_reset" -> shell(j.optString("cmd"))
