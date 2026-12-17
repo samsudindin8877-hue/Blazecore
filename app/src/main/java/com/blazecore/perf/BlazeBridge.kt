@@ -15,6 +15,8 @@ import com.blazecore.adb.AdbState
 import com.blazecore.adb.DevOptions
 import com.blazecore.adb.ShellHub
 import com.blazecore.adb.ShizukuHelper
+import com.blazecore.MainActivity
+import com.blazecore.logo.LogoStyle
 import org.json.JSONObject
 import kotlin.concurrent.thread
 
@@ -29,10 +31,19 @@ class BlazeBridge(private val ctx: Context) {
 
     @JavascriptInterface fun reduceMotion(): Boolean = isMotionReduced(ctx)
 
+    /** true bila logo native yang menampilkan layar pembuka; halaman web lalu menyembunyikan splash logo miliknya. */
+    @JavascriptInterface fun nativeSplash(): Boolean = (ctx as? MainActivity)?.hasNativeSplash() == true
+
+    /** Warna efektif logo dari halaman web (tema + Pengaturan > Warna Logo), dipakai logo native pada pembukaan berikutnya. */
+    @JavascriptInterface fun logoColors(sym: String, tag: String, name: String, tagAlpha: Int) =
+        LogoStyle.save(ctx, sym, tag, name, tagAlpha)
+
     private val ui = Handler(Looper.getMainLooper())
     private fun toast(s: String) = ui.post { Toast.makeText(ctx, s, Toast.LENGTH_SHORT).show() }
 
     @JavascriptInterface fun adbStatus(): String = if (AdbState.ok) "ok" else "limited"
+    /** 3 = ADB TCP/IP tersambung, 2 = Shizuku aktif, 1 = tidak ada. */
+    @JavascriptInterface fun level(): Int = if (AdbState.ok) 3 else if (ShizukuHelper.granted()) 2 else 1
     @JavascriptInterface fun playMinutes(pkgs: String): Int = PlayTime.minutes(ctx, pkgs.split(",").map { it.trim() })
     @JavascriptInterface fun gameInfo(pkgs: String): String = GameInfo.json(ctx, pkgs.split(",").map { it.trim() })
     @JavascriptInterface fun stats(): String = Stats.json(ctx)
@@ -52,6 +63,13 @@ class BlazeBridge(private val ctx: Context) {
         val j = runCatching { JSONObject(json) }.getOrDefault(JSONObject())
         when (id) {
             "rg" -> monitor(j)
+            "tcp_connect" -> thread {
+                val port = j.optInt("port", 5555)
+                val ok = port in 1..65535 && com.blazecore.adb.AdbTcp.connect(ctx.applicationContext, port)
+                if (ok) PerfMonitorService.shell = ShellHub
+                AdbState.set(ok)
+                toast(if (ok) "ADB TCP/IP tersambung" else "Gagal tersambung. Pastikan port TCP/IP aktif dan izin USB debugging disetujui")
+            }
             "adb_open" -> { DevOptions.open(ctx); toast("Pairing ADB belum aktif di APK sementara") }
             "overlay_perm" -> ctx.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${ctx.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             "usage_perm" -> ctx.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

@@ -19,15 +19,19 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.WindowInsetsCompat
 import com.blazecore.adb.AdbState
+import com.blazecore.adb.AdbTcp
 import com.blazecore.adb.ShizukuHelper
+import com.blazecore.logo.LogoSplash
 import com.blazecore.perf.BlazeBridge
 
 class MainActivity : Activity() {
     private lateinit var web: WebView
     private val ui = Handler(Looper.getMainLooper())
     private var resumed = false
+    // Logo BLAZE CORE native (layar pembuka). null bila "Hapus animasi" aktif atau sudah selesai dilepas.
+    @Volatile private var splash: LogoSplash? = null
     // true selama Game Space terbuka: status bar + navigation bar disembunyikan (immersive fullscreen)
-    private var immersive = false
+    private var isGameSpaceActive = false
     // Inset terakhir (px CSS): atas, kanan, bawah, kiri
     private var insets = floatArrayOf(0f, 0f, 0f, 0f)
 
@@ -36,6 +40,9 @@ class MainActivity : Activity() {
         override fun run() {
             if (!resumed) return
             ShizukuHelper.refresh()
+            // Detak ADB TCP/IP: bila putus, level dihitung ulang
+            kotlin.concurrent.thread { if (AdbState.ok && AdbTcp.shell("echo 1") == null) AdbState.set(false) }
+            if (::web.isInitialized) web.evaluateJavascript("window.PXACT&&PXACT.sync()", null)
             ui.postDelayed(this, 2000)
         }
     }
@@ -66,7 +73,9 @@ class MainActivity : Activity() {
                     runCatching { startActivity(Intent(Intent.ACTION_VIEW, r.url)) }   // tautan luar -> browser
                     return true
                 }
-                override fun onPageFinished(v: WebView, url: String) { pushInsets(); push(); pushMotion() }
+                // Halaman web sudah tampil: mulai hitung mundur memudarnya logo native.
+                override fun onPageCommitVisible(v: WebView, url: String) { splash?.start() }
+                override fun onPageFinished(v: WebView, url: String) { pushInsets(); push(); pushMotion(); splash?.start() }
                 // Renderer WebView dimatikan sistem (RAM tipis): bangun ulang layar, jangan ikut menutup aplikasi.
                 override fun onRenderProcessGone(v: WebView, d: RenderProcessGoneDetail): Boolean {
                     ui.post { if (!isFinishing) recreate() }
@@ -76,6 +85,10 @@ class MainActivity : Activity() {
             addJavascriptInterface(BlazeBridge(this@MainActivity), "BlazeCore")
         }
         setContentView(web)
+
+        // Logo native di atas WebView selama halaman dimuat (menggantikan splash logo versi web).
+        // Harus terpasang sebelum loadUrl: halaman menanyakan BlazeCore.nativeSplash() saat dibuka.
+        if (!BlazeBridge.isMotionReduced(this)) splash = LogoSplash(this).also { it.attach() }
 
         ViewCompat.setOnApplyWindowInsetsListener(web) { v, wi ->
             val bars = wi.getInsets(
@@ -96,23 +109,31 @@ class MainActivity : Activity() {
         web.loadUrl("file:///android_asset/index.html")
     }
 
-    /** Immersive fullscreen untuk Game Space. on=true sembunyikan status bar & navigation bar (geser dari tepi memunculkannya sementara),
-     *  on=false pulihkan seperti semula. Dipanggil dari BlazeBridge saat Game Space dibuka/ditutup. */
+    /** Dipakai BlazeBridge.nativeSplash(): true bila logo native yang menangani layar pembuka. */
+    fun hasNativeSplash(): Boolean = splash != null
+
+    /** Dipanggil dari BlazeBridge saat Game Space dibuka/ditutup. */
     fun setImmersive(on: Boolean) {
-        immersive = on
-        val c = WindowCompat.getInsetsController(window, window.decorView)
-        if (on) {
-            c.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-            c.hide(WindowInsetsCompat.Type.systemBars())
-        } else {
-            c.show(WindowInsetsCompat.Type.systemBars())
+        isGameSpaceActive = on
+        if (on) enterGameSpaceFullscreen() else exitGameSpaceFullscreen()
+    }
+
+    private fun enterGameSpaceFullscreen() {
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            hide(WindowInsetsCompat.Type.systemBars())
         }
     }
 
-    // Sistem mengembalikan bar setelah dialog/notifikasi/multitasking: sembunyikan lagi selama Game Space terbuka.
+    private fun exitGameSpaceFullscreen() {
+        WindowInsetsControllerCompat(window, window.decorView).show(WindowInsetsCompat.Type.systemBars())
+    }
+
+    // Sistem bisa memunculkan bar lagi setelah dialog/notifikasi: sembunyikan kembali.
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus && immersive) setImmersive(true)
+        if (hasFocus && isGameSpaceActive) enterGameSpaceFullscreen()
     }
 
     private fun pushInsets() {
@@ -139,6 +160,7 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         resumed = true
+        if (isGameSpaceActive) enterGameSpaceFullscreen()
         ShizukuHelper.refresh()
         if (::web.isInitialized) { push(); pushMotion(); ViewCompat.requestApplyInsets(web) }
         ui.removeCallbacks(shizukuPoll); ui.postDelayed(shizukuPoll, 2000)
@@ -155,7 +177,7 @@ class MainActivity : Activity() {
 
     override fun onStop() {
         // bar sistem dipulihkan saat aplikasi ditinggalkan (flag immersive dipertahankan; onWindowFocusChanged menyembunyikannya lagi saat kembali)
-        if (immersive) WindowCompat.getInsetsController(window, window.decorView).show(WindowInsetsCompat.Type.systemBars())
+        if (isGameSpaceActive) WindowCompat.getInsetsController(window, window.decorView).show(WindowInsetsCompat.Type.systemBars())
         if (::web.isInitialized) { web.onPause(); web.pauseTimers() }
         super.onStop()
     }
@@ -171,6 +193,7 @@ class MainActivity : Activity() {
         AdbState.listener = null
         ShizukuHelper.listener = null
         ui.removeCallbacksAndMessages(null)
+        splash?.release(); splash = null
         if (::web.isInitialized) {
             web.stopLoading()
             (web.parent as? android.view.ViewGroup)?.removeView(web)

@@ -1,5 +1,19 @@
 # Catatan Perbaikan Blaze Core Game Tools
 
+## Update 16: workflow build
+- Gradle dikunci ke 8.7 (pasangan AGP 8.5.2); log build sebelumnya memakai Gradle 9.9.3.
+- Bila gagal, baris galat Kotlin ditampilkan di akhir log. Belum diuji di GitHub.
+
+## Update 15: perbaikan gagal build
+- `AndroidManifest.xml`: `screenOrientation` dihapus dari `configChanges` (nilai tidak sah, ditolak AAPT2).
+- `adb_nanti/*.kt` menjadi `*.kt.txt` agar tidak bentrok dengan `AdbShell` di source utama.
+
+## Update 14 (BELUM dikompilasi / diuji di HP)
+- Game Space: immersive dipasang ulang di onResume.
+- Level dari status nyata (tidak disimpan): Shizuku = LV2, ADB TCP/IP = LV3.
+- ADB TCP/IP nyata (`adb/AdbTcp.kt`). Wireless Debugging dan OTG belum berfungsi.
+- Pusat Aktivasi bisa dibuka lagi dari kartu Layanan Pengguna.
+
 Tidak ada perubahan desain, tema, warna, atau fitur. Semua perubahan dikerjakan langsung di source asli.
 
 ## Penyebab tombol Shizuku tidak bisa ditekan
@@ -162,3 +176,60 @@ Hanya `app/src/main/assets/index.html` yang berubah (CSS `<style id="px-cc">`, p
   `PXCC.h.touch=function(){...}`, `PXCC.h.display=function(){...}`.
 - **App Selector tidak dihapus**: hanya tidak lagi dibuka dari tombol 9 titik. Masih dipakai tombol "Tambah Game" di Lobi dan saat Game Space dibuka tanpa game, karena itu satu-satunya cara menambah game. Mau dihapus total? Bilang saja.
 - Diuji di Chromium headless (buka/tutup, saklar, tab, tanpa galat JS). Belum dicoba di HP; Kotlin tidak berubah.
+
+## Update 10: tata letak layer 1 (Profil) mengikuti foto acuan
+Hanya `assets/index.html` yang diubah; ikon, tema, gradasi dinamis, font, dan fungsi tetap. Semua ID lama dipertahankan.
+- Urutan baru: Skor Lingkungan (kartu sendiri + watermark logo B) -> Profil Pengguna + kartu paket (BELI / PERBARUI) -> Layanan Pengguna -> Informasi Sistem (+ chip versi) -> CPU / RAM / Penyimpanan -> Jaringan -> Dukung Kami.
+- Layanan Pengguna: judul, chip Tingkat Lanjutan, tombol bulat, timer besar "Waktu Aktif", chip PID / UID / VER.
+- Ketuk kartu / chip / tombol Layanan Pengguna: tombol beranimasi (menciut, membesar, glow, panah bergerak ±0,3 dtk), lalu layer aktivasi terbuka. Tombol menyala saat Shizuku aktif. Reduce Motion: langsung terbuka tanpa animasi.
+- Angka Skor Lingkungan memakai warna aksen (tidak putih). Terjemahan EN/PT ditambah untuk teks baru.
+
+
+## Update: logo Combination Mark baru (vektor, warna bisa diubah)
+Logo lama (masker PNG base64 ±28 KB) diganti logo baru hasil trace ke vektor, dipisah jadi 3 lapis supaya tiap bagian punya warna sendiri:
+- `--lg-sym` simbol B, `--lg-tag` tulisan GAME TOOLS, `--lg-name` tulisan BLAZE CORE.
+- Bawaan: B mengikuti warna tema (di splash memakai `--strong`, di Game Space merah aksen), tulisan putih.
+- Override global: `--lg-sym-u / --lg-tag-u / --lg-name-u`, diatur lewat `BlazeLogo.set({sym,tag,name})`, `BlazeLogo.reset()`, `BlazeLogo.get()`. Nilai `#RRGGBB`, `null` atau `'auto'` = kembali otomatis. Tersimpan di localStorage `px-logo-c`.
+- Bisa dipanggil dari Kotlin: `web.evaluateJavascript("BlazeLogo.set({sym:'#ff3a1d'})", null)`.
+- UI: Pengaturan > bagian baru "Warna Logo" (pratinjau, 9 warna + Otomatis + input hex per bagian, tombol "Kembalikan ke Otomatis"). Terjemahan EN/PT ditambahkan.
+- Dipakai di: splash pembuka, kiri atas Game Space (`<symbol id="bc-logo">` dipakai lewat `<use>`; `bc-mark` = simbol B saja).
+- Native: `res/drawable/logo_combination.xml` (+ `logo_sym/logo_tag/logo_name` di colors.xml) untuk layar native.
+- Ikon peluncur tidak diubah (bentuk B sama dengan logo baru).
+
+## Update 12: kartu X-Lab sedang, jarak atas Profil, logo native (Kotlin)
+Perubahan kecil di `assets/index.html` + modul logo native baru. Desain halaman lain, tema, dan fungsi tidak diubah.
+
+**X-Lab (ukuran sedang)** - hanya blok CSS `X-Lab` (selector `.lbc`, `#lbList`, `.lbic`, `.lbfh`, `.lbpi`):
+| | sebelum | sesudah |
+|---|---|---|
+| tinggi min. kartu | 168px | 116px |
+| padding | 24 / 22px | 18px (16px di HP <=420px) |
+| ikon (kotak / gambar) | 68 / 38px | 54 / 30px (48 / 27px di HP kecil) |
+| judul / deskripsi | 21 / 15px | 18 / 14px (17 / 13.5px di HP kecil) |
+| jarak antarkartu / isi | 18 / 18px | 14 / 14px |
+Radius 24px, border, warna, gradasi, ikon, watermark, dan seluruh isi/fungsi kartu tetap. Kolom grid minimum 320px (1 kolom di HP, 2+ di layar lebar).
+
+**Profil**: kartu paling atas (Skor Lingkungan) diberi `margin-top: clamp(10px, 2vh, 18px)` (`#v-profile .env`), jadi tidak mepet judul "Profil" di HP maupun landscape. Ukuran/posisi/desain lain tetap.
+
+**Logo native (tanpa WebView)** - paket baru `com.blazecore.logo`:
+- `BlazeLogoView`: custom View yang menggambar logo (3 lapis: simbol B, GAME TOOLS, BLAZE CORE) lewat `Canvas.drawPath`, even-odd, anti-alias. Vektor, jadi tajam di semua density. Path dihitung ulang hanya saat ukuran berubah; `onDraw` tanpa alokasi. Data path = `LogoPaths.kt`, dibuat dari `res/drawable/logo_combination.xml` (bentuk, proporsi 1468:404, dan warna sama dengan logo web).
+- `LogoSplash`: layar pembuka native di atas WebView (menggantikan splash logo web). Logo masuk (fade + scale), bertahan sampai halaman web tampil, lalu memudar 0,41 dtk (timeline meniru splash web 0,86 dtk). Hanya alpha/scale pada satu view (layer GPU), tidak menerima sentuhan, ada batas aman 3,5 dtk. Dilewati bila "Hapus animasi" Android aktif.
+- `LogoStyle`: warna logo disimpan di SharedPreferences. Halaman web mengirim warna efektif (tema + Pengaturan > Warna Logo) lewat `BlazeCore.logoColors()` (`BlazeLogo.sync()`), jadi logo native mengikuti tema pada pembukaan berikutnya. Bawaan = tema abu-abu + tulisan putih.
+- Web: `BlazeCore.nativeSplash()` -> kelas `html.pxns` menyembunyikan `#pxsplash` agar tidak dobel (elemennya tetap ada sehingga jeda animasi card tidak berubah). Di browser biasa (tanpa APK) splash web tetap jalan.
+- Tetap di WebView (bagian tata letak HTML): logo di kiri atas Game Space dan pratinjau "Warna Logo" di Pengaturan.
+
+Kotlin belum dikompilasi dan belum dicoba di perangkat (tidak ada Android SDK di lingkungan pengerjaan): jalankan build lalu periksa splash, tampilan X-Lab, dan jarak atas Profil di HP.
+
+## Update 13: kartu Layanan Pengguna tidak bisa ditekan
+Hanya `assets/index.html`. Layer "Pusat Aktivasi" tidak bisa dibuka lagi.
+- Kartu `#svc` (Layanan Pengguna): `pointer-events:none`, bukan `role=button` lagi, tanpa efek tekan/hover/fokus. Tombol "Tingkat Lanjutan" dan panah di dalamnya ikut tidak bisa ditekan. Tampilan (timer, PID/UID/VER, glow saat Shizuku aktif) tidak berubah.
+- Chip "LV.n Lanjutan" di header (dulu memanggil `#adv.click()` untuk membuka layer itu) juga tidak bisa ditekan.
+- Fungsi `fireSvc` dan semua pengikat klik/keyboard yang membuka layer dihapus. Markup `#sheet` sengaja dibiarkan (tersembunyi, `inert`) karena elemen di dalamnya (`#shzb`, `#ses`, `#wlOpen`, dst.) masih dirujuk kode status Shizuku/ADB.
+- Tidak diubah: lembar "Aktivasi BLAZE CORE" (3 level) tetap terbuka dari kartu Skor Lingkungan dan indikator LVL di Game Space.
+
+## Update 13: lembar "Aktivasi BLAZE CORE" dihapus, kartu Skor Lingkungan tidak bisa ditekan
+Hanya `assets/index.html`.
+- **Lembar "Aktivasi BLAZE CORE" dihapus total**: markup `#actSheet`, CSS `.act*`, `actRender/actOpen`, dan handler tombolnya. Logika level (`PXACT`: LV1-3, penyimpanan, penguncian fitur) **tetap**, hanya layar/lembarnya yang hilang.
+- **Kartu Skor Lingkungan** (`.envtx`) tidak lagi membuka apa pun: kursor penunjuk dan animasi tekan dilepas.
+- Pemicu lain ikut dibersihkan agar tidak ada tombol mati: indikator `LVL n/3` di Game Space kini hanya penanda (bukan tombol), dan tombol "AKTIVASI · LV n/3" di panel tab Pengaturan Game Space dihapus.
+- Tombol Back tidak lagi memeriksa lembar aktivasi.

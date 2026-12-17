@@ -5,8 +5,8 @@ import android.content.Intent
 import android.provider.Settings
 import com.blazecore.perf.ShellRunner
 
-/** APK sementara: klien ADB belum disertakan. Versi lengkap ada di folder adb_nanti/. */
-object AdbShell : ShellRunner { override fun run(cmd: String): String? = null }
+/** Shell lewat koneksi ADB TCP/IP. */
+object AdbShell : ShellRunner { override fun run(cmd: String): String? = AdbTcp.shell(cmd) }
 
 object DevOptions {
     fun open(ctx: Context) {
