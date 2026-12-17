@@ -102,11 +102,12 @@ class PerfMonitorService : Service() {
         var flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
             WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
         if (cfg.locked) flags = flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE  // sentuhan tembus ke game
-        params = WindowManager.LayoutParams(WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
+        val lp = WindowManager.LayoutParams(WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, flags, PixelFormat.TRANSLUCENT).apply {
             gravity = Gravity.TOP or Gravity.START; x = cfg.x; y = cfg.y
         }
-        wm.addView(v, params)
+        params = lp
+        wm.addView(v, lp)
         h.post(tick)
     }
 

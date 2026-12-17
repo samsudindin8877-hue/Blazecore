@@ -15,7 +15,9 @@ BELUM aktif: pairing Wireless Debugging (file lengkapnya ada di folder adb_nanti
 Open folder ini > Build > Build APK(s). Hasil: app/build/outputs/apk/debug/app-debug.apk
 
 ## Jika build gagal
-Salin pesan galat merah dari log Actions ke chat; biasanya perbaikannya satu atau dua baris.
+1. Buka run yang gagal > tab **Summary**: ada blok "Build gagal" berisi penyebab dan baris galat (`e: ...`).
+2. Di bagian bawah halaman run, unduh artefak **build-log** (log lengkap) bila perlu.
+3. Salin blok penyebab itu ke chat; biasanya perbaikannya satu atau dua baris.
 
 ## Penting: struktur unggahan
 Unggah ISI folder `BlazeCore/` (bukan folder pembungkusnya) ke root repositori, sehingga `settings.gradle.kts`

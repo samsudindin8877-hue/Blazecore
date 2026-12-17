@@ -1,5 +1,17 @@
 # Catatan Perbaikan Blaze Core Game Tools
 
+## Update 17: perbaikan build GitHub
+Belum bisa dikompilasi di lingkungan pengerjaan (tanpa Android SDK/internet). Yang dikerjakan: pembacaan menyeluruh semua
+Kotlin/manifest/resource, perbaikan titik berisiko, dan workflow yang selalu menampilkan penyebab gagal.
+- `BlazeLogoView.setColors(LogoColors)`: tipe kembalian ditulis eksplisit (`: Unit`), menghindari galat inferensi pada overload.
+- `AdbTcp.connect`: variabel lokal `keys` (sama nama dengan fungsi `keys()`) diganti `kp`.
+- `PerfMonitorService.rebuild`: `addView` memakai variabel lokal non-null, bukan properti nullable.
+- `gradle.properties`: memori Gradle 3g + batas metaspace, memori daemon Kotlin 2g.
+- `app/build.gradle.kts`: `packaging` (abaikan duplikat META-INF) dan `lint.abortOnError=false`.
+- `build.yml`: runner `ubuntu-24.04`, SDK platform 34 + build-tools 34.0.0 + lisensi dipastikan, `--stacktrace`.
+  Saat gagal: blok "What went wrong", galat Kotlin (`e:`), dan galat AAPT ditampilkan di log + tab Summary run.
+  Log lengkap selalu diunggah sebagai artefak `build-log`.
+
 ## Update 16: workflow build
 - Gradle dikunci ke 8.7 (pasangan AGP 8.5.2); log build sebelumnya memakai Gradle 9.9.3.
 - Bila gagal, baris galat Kotlin ditampilkan di akhir log. Belum diuji di GitHub.

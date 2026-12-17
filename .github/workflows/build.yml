@@ -3,32 +3,81 @@ on:
   workflow_dispatch:
   push:
     branches: [main, master]
+
+permissions:
+  contents: read
+
 jobs:
   build:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 17 }
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      # Pastikan platform + build-tools yang dipakai proyek ada dan lisensinya diterima.
+      - name: Siapkan Android SDK
+        shell: bash
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ -x "$SDKM" ]; then
+            yes | "$SDKM" --licenses > /dev/null 2>&1 || true
+            "$SDKM" "platforms;android-34" "build-tools;34.0.0" > /dev/null 2>&1 || true
+          else
+            echo "sdkmanager tidak ditemukan, memakai SDK bawaan runner"
+          fi
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ls "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools" 2>/dev/null || true
+
       - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: "8.7" }
+        with:
+          gradle-version: "8.7"
+
       - name: Build APK (debug)
         shell: bash
         run: |
           set -o pipefail
-          ROOT="$(dirname "$(find . -name settings.gradle.kts | head -n 1)")"
+          ROOT="$(dirname "$(find . -name settings.gradle.kts -not -path '*/node_modules/*' | head -n 1)")"
           LOG="$RUNNER_TEMP/build.log"
+          echo "LOG=$LOG" >> "$GITHUB_ENV"
+          echo "Folder proyek: $ROOT"
           cd "$ROOT"
-          gradle --version   # harus Gradle 8.7
-          if ! gradle assembleDebug --no-daemon 2>&1 | tee "$LOG"; then
-            echo "===== PENYEBAB GAGAL (kirim bagian ini) ====="
-            echo "Folder proyek: $ROOT"
-            find "$GITHUB_WORKSPACE" -name settings.gradle.kts
-            grep -E "^e: |error:" "$LOG" | head -n 30
-            grep -E "^e: |error:" "$LOG" | head -n 10 | sed 's/^/::error::/'
+          gradle --version
+          if ! gradle assembleDebug --no-daemon --stacktrace --console=plain 2>&1 | tee "$LOG"; then
+            {
+              echo "## Build gagal"
+              echo
+              echo "### Penyebab (What went wrong)"
+              echo '```'
+              awk '/^\* What went wrong:/{f=1} /^\* Try:/{f=0} f' "$LOG" | head -n 40
+              echo '```'
+              echo
+              echo "### Galat kompilasi Kotlin / resource"
+              echo '```'
+              grep -E "^e: |error: |ERROR:|AAPT: error" "$LOG" | sed 's#file://##' | head -n 40
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+
+            echo "===================== PENYEBAB GAGAL ====================="
+            awk '/^\* What went wrong:/{f=1} /^\* Try:/{f=0} f' "$LOG" | head -n 40
+            echo "----- galat Kotlin / resource -----"
+            grep -E "^e: |error: |ERROR:|AAPT: error" "$LOG" | sed 's#file://##' | head -n 40
+            grep -E "^e: |error: |ERROR:|AAPT: error" "$LOG" | sed 's#file://##' | head -n 10 | while IFS= read -r line; do echo "::error::$line"; done
             exit 1
           fi
+
+      - name: Unggah log build
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: ${{ runner.temp }}/build.log
+          if-no-files-found: ignore
+
       - uses: actions/upload-artifact@v4
         with:
           name: BlazeCore-APK

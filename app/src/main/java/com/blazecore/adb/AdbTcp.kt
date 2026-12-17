@@ -45,7 +45,7 @@ object AdbTcp {
     @Synchronized fun connect(ctx: Context, port: Int): Boolean {
         close()
         return try {
-            val keys = keys(ctx)
+            val kp = keys(ctx)
             val s = Socket().also { sock = it }
             s.connect(InetSocketAddress("127.0.0.1", port), 3000)
             s.soTimeout = 30_000 // waktu untuk menyetujui dialog "Izinkan USB debugging?"
@@ -58,10 +58,10 @@ object AdbTcp {
                 if (!signed) {
                     // Token 20 byte diperlakukan sebagai hash SHA-1 (sesuai adbd)
                     val prefix = byteArrayOf(0x30, 0x21, 0x30, 0x09, 0x06, 0x05, 0x2b, 0x0e, 0x03, 0x02, 0x1a, 0x05, 0x00, 0x04, 0x14)
-                    val sig = Signature.getInstance("NONEwithRSA").run { initSign(keys.private); update(prefix + m.data); sign() }
+                    val sig = Signature.getInstance("NONEwithRSA").run { initSign(kp.private); update(prefix + m.data); sign() }
                     send(AUTH, 2, 0, sig); signed = true
                 } else {
-                    val pub = Base64.encodeToString(androidKey(keys.public as RSAPublicKey), Base64.NO_WRAP)
+                    val pub = Base64.encodeToString(androidKey(kp.public as RSAPublicKey), Base64.NO_WRAP)
                     send(AUTH, 3, 0, "$pub blazecore@android\u0000".toByteArray()); sentKey = true
                 }
                 m = read()

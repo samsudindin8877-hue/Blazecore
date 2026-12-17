@@ -86,7 +86,7 @@ class BlazeLogoView @JvmOverloads constructor(context: Context, attrs: Attribute
         invalidate()
     }
 
-    fun setColors(c: LogoColors) = setColors(c.sym, c.tag, c.name)
+    fun setColors(c: LogoColors): Unit = setColors(c.sym, c.tag, c.name)
 
     /** true = view dirender sekali ke layer GPU (dipakai selama animasi alpha/scale agar hanya compositor yang bekerja). */
     fun cacheAsLayer(on: Boolean) = setLayerType(if (on) LAYER_TYPE_HARDWARE else LAYER_TYPE_NONE, null)
