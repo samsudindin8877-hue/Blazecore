@@ -53,6 +53,15 @@ class BlazeBridge(private val ctx: Context) {
     @JavascriptInterface fun appIcon(pkg: String): String = AppCatalog.icon(ctx, pkg)
     @JavascriptInterface fun stillInstalled(pkgs: String): String = AppCatalog.stillInstalled(ctx, pkgs.split(",").map { it.trim() })
     @JavascriptInterface fun shizukuActive(): Boolean = ShizukuHelper.granted()
+    /** DPI aktif sekarang (ringan, tanpa shell). Nilai lengkap lewat displayRead(). */
+    @JavascriptInterface fun density(): Int = ctx.resources.displayMetrics.densityDpi
+    /** Smart DPI Custom: baca resolusi + DPI nyata (asli HP dan aktif). Hasil dikirim ke window.pxDisp(json). */
+    @JavascriptInterface fun displayRead() = DisplayCtl.readAsync(ctx)
+    /** Smart DPI Custom: {w,h,dpi,reset}. w/h/dpi 0 = tidak diubah (h 0 = otomatis). Hasil ke window.pxDisp(json). */
+    @JavascriptInterface fun displayApply(json: String) {
+        val j = runCatching { JSONObject(json) }.getOrDefault(JSONObject())
+        DisplayCtl.apply(ctx, j.optInt("w", 0), j.optInt("h", 0), j.optInt("dpi", 0), j.optBoolean("reset"))
+    }
     /** Izin nyata untuk aktivasi LV3: Akses Penggunaan + Tampil di atas aplikasi lain. */
     @JavascriptInterface fun perms(): String = JSONObject()
         .put("usage", PlayTime.hasAccess(ctx))
@@ -86,16 +95,6 @@ class BlazeBridge(private val ctx: Context) {
                 (ctx as? com.blazecore.MainActivity)?.setGameImmersive(j.optBoolean("land"))
             }
             "shz_open" -> ui.post { if (!ShizukuHelper.onTap(ctx)) toast("Tidak bisa membuka Shizuku, Play Store, atau browser") }
-            "dpi", "dpi_reset" -> shell(j.optString("cmd"))
-        }
-    }
-
-    // Hanya perintah DPI yang diizinkan dari halaman web
-    private fun shell(cmd: String) {
-        if (!Regex("^wm density (\\d{3,4}|reset)$").matches(cmd)) return
-        thread {
-            val out = ShellHub.run(cmd)
-            toast(if (out == null) "Akses belum Penuh (aktifkan Shizuku dulu)" else if (cmd.endsWith("reset")) "DPI direset" else "DPI dipasang")
         }
     }
 

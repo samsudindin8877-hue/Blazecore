@@ -23,6 +23,7 @@ import com.blazecore.adb.AdbTcp
 import com.blazecore.adb.ShizukuHelper
 import com.blazecore.logo.LogoSplash
 import com.blazecore.perf.BlazeBridge
+import com.blazecore.perf.DisplayCtl
 
 class MainActivity : Activity() {
     private lateinit var web: WebView
@@ -104,6 +105,8 @@ class MainActivity : Activity() {
 
         AdbState.listener = { s -> runOnUiThread { web.evaluateJavascript("window.pxAdb&&pxAdb('$s')", null) } }
         ShizukuHelper.listener = { on -> runOnUiThread { web.evaluateJavascript("window.pxShz&&pxShz($on)", null) } }
+        // Smart DPI Custom: hasil baca/terapkan resolusi + DPI dikirim ke halaman (JSON = literal objek JS)
+        DisplayCtl.listener = { json -> runOnUiThread { if (::web.isInitialized) web.evaluateJavascript("window.pxDisp&&pxDisp($json)", null) } }
         ShizukuHelper.register()
         if (Build.VERSION.SDK_INT >= 33) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
         web.loadUrl("file:///android_asset/index.html")
@@ -149,7 +152,7 @@ class MainActivity : Activity() {
     }
 
     private fun push() {
-        web.evaluateJavascript("window.pxShz&&pxShz(BlazeCore.shizukuActive());window.pxAdb&&pxAdb(BlazeCore.adbStatus());window.pxPerm&&pxPerm(BlazeCore.perms())", null)
+        web.evaluateJavascript("window.pxShz&&pxShz(BlazeCore.shizukuActive());window.pxAdb&&pxAdb(BlazeCore.adbStatus());window.pxPerm&&pxPerm(BlazeCore.perms());window.pxDpiSync&&pxDpiSync()", null)
     }
 
     override fun onConfigurationChanged(c: Configuration) {
@@ -192,6 +195,7 @@ class MainActivity : Activity() {
         // lepas referensi ke Activity & bebaskan WebView (hindari memory leak)
         AdbState.listener = null
         ShizukuHelper.listener = null
+        DisplayCtl.listener = null
         ui.removeCallbacksAndMessages(null)
         splash?.release(); splash = null
         if (::web.isInitialized) {

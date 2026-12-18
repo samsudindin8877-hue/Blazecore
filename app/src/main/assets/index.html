@@ -697,6 +697,13 @@ html :is(input,textarea,[contenteditable="true"],#uid,#gspId,.sel-ok,#uid *,#gsp
 .lbic svg{width:30px;height:30px;stroke-width:1.7}
 .lbfh b{font-size:18px;line-height:1.2}.lbfh p{font-size:14px;line-height:1.45;margin-top:4px}
 .lbfx{flex-direction:column;align-items:flex-end;gap:8px}
+/* sejajarkan tombol on/off: kolom teks (bukan anak pertama, karena ikon ada di depannya) mengisi sisa lebar, kolom tombol selalu menempel di kanan */
+.lbfh>div:not(.lbfx){flex:1;min-width:0}.lbfx{margin-left:auto}
+/* tata letak kunci: 3 kolom (ikon | teks | tombol). Kolom tombol selalu menempel di tepi kanan kartu, sehingga semua tombol on/off sejajar
+   walau teks deskripsi pendek (1 baris) atau panjang (3 baris), juga pada kartu terkunci (badge LV) dan kartu dengan tombol reset */
+.lbfh{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center}
+.lbfx{justify-self:end;margin-left:0}
+.lbfx .tg{flex:none}
 .lbkb{display:none;align-items:center;gap:4px;font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--t2);padding:4px 8px;border-radius:50px;background:rgba(255,255,255,.08)}
 .lbc.lk .lbkb{display:inline-flex}.lbc.lk{filter:saturate(.35);opacity:.7}.lbc.lk .tg{pointer-events:none}
 .lbpi{padding-top:16px}
@@ -704,18 +711,18 @@ html :is(input,textarea,[contenteditable="true"],#uid,#gspId,.sel-ok,#uid *,#gsp
 @media (max-width:420px){.lbc{padding:16px}.lbic{width:48px;height:48px;border-radius:15px}.lbic svg{width:27px;height:27px}.lbfh{gap:12px}.lbfh b{font-size:17px}.lbfh p{font-size:13.5px}}
 </style>
 <style id="px-asel">
-/* ===== App Selector (bottom sheet slide-up, aksen merah/oranye BLAZE CORE) ===== */
+/* ===== Tambahan Aplikasi (bottom sheet slide-up; warna dinamis mengikuti aksen aktif: --accent / --strong / --on dari tema) ===== */
 .scrim.a{z-index:69;background:rgba(0,0,0,.74)}
-.bs.asel{--accent:#ff3a1d;--strong:#ff7a52;--on:#fff;z-index:70;display:flex;flex-direction:column;height:92vh;height:92dvh;max-height:92vh;max-height:92dvh;padding:10px 0 0;overflow:hidden;background:linear-gradient(180deg,#15171b,#0a0b0e);border-top:1px solid color-mix(in srgb,#ff3a1d 30%,var(--stroke));box-shadow:0 -20px 56px -12px rgba(255,58,29,.22)}
+.bs.asel{z-index:70;display:flex;flex-direction:column;height:92vh;height:92dvh;max-height:92vh;max-height:92dvh;padding:10px 0 0;overflow:hidden;background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 10%,#15171b),color-mix(in srgb,var(--accent) 4%,#0a0b0e));border-top:1px solid color-mix(in srgb,var(--accent) 30%,var(--stroke));box-shadow:0 -20px 56px -12px color-mix(in srgb,var(--accent) 24%,transparent)}
 .asel .grab{margin:0 auto 12px;flex:none}
 .asel .bh{flex:none;margin:0 0 14px;padding:0 16px}
-.asel .bh .gb{background:color-mix(in srgb,#ff3a1d 16%,var(--chip));color:#ff6a3d;border:1px solid color-mix(in srgb,#ff3a1d 28%,transparent)}
+.asel .xb{flex:none;width:46px;height:46px;background:color-mix(in srgb,var(--accent) 16%,var(--chip));color:var(--strong);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);transition:background .2s,border-color .2s,color .2s}
+.asel .xb:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .asel-tt{flex:1;min-width:0}
-.asel-tt h3{flex:none;font-size:20px;letter-spacing:.09em;line-height:1.15}
-.asel-tt span{display:block;margin-top:3px;font-size:12.5px;font-weight:600;color:#ff6a3d}
-.asel .xb{flex:none}
+.asel-tt h3{flex:none;font-size:clamp(15px,5vw,20px);letter-spacing:.07em;line-height:1.15;overflow-wrap:anywhere}
+.asel-tt span{display:block;margin-top:3px;font-size:12.5px;font-weight:600;color:var(--strong)}
 .asel-s{flex:none;display:flex;align-items:center;gap:10px;margin:0 16px 12px;height:48px;padding:0 14px;border-radius:16px;background:#171a1f;border:1px solid var(--stroke);color:var(--t3);transition:border-color .2s}
-.asel-s:focus-within{border-color:color-mix(in srgb,#ff3a1d 60%,var(--stroke));color:#ff7a52}
+.asel-s:focus-within{border-color:color-mix(in srgb,var(--accent) 60%,var(--stroke));color:var(--strong)}
 .asel-s svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .asel-s input{flex:1;min-width:0;height:100%;background:none;border:0;outline:0;color:var(--t1);font:inherit;font-size:16px;-webkit-appearance:none;appearance:none;user-select:text;-webkit-user-select:text}
 .asel-s input::placeholder{color:var(--t3)}
@@ -723,14 +730,14 @@ html :is(input,textarea,[contenteditable="true"],#uid,#gspId,.sel-ok,#uid *,#gsp
 .asel-tabs{flex:none;display:flex;align-items:center;gap:8px;overflow-x:auto;padding:2px 16px 12px;scrollbar-width:none;touch-action:pan-x}
 .asel-tabs::-webkit-scrollbar{display:none}
 .asel-tabs button{flex:none;height:34px;padding:0 15px;border-radius:17px;border:1px solid var(--stroke);background:#1a1d22;color:var(--t2);font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .18s,color .18s,border-color .18s}
-.asel-tabs button.on{background:#ff3a1d;border-color:#ff3a1d;color:#fff}
+.asel-tabs button.on{background:var(--accent);border-color:var(--accent);color:var(--on)}
 .asel-tabs i{flex:none;width:1px;height:20px;background:var(--stroke);margin:0 2px}
 .asel-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 14px calc(20px + var(--sab,0px));scrollbar-width:none;touch-action:pan-y}
 .asel-list::-webkit-scrollbar{display:none}
 .xrow{display:flex;align-items:center;gap:14px;padding:12px 14px;margin-bottom:8px;border-radius:18px;background:var(--card);border:1px solid var(--stroke);cursor:pointer;content-visibility:auto;contain-intrinsic-size:auto 76px;transition:background .2s,border-color .2s}
 .xrow[hidden]{display:none}
-.xrow.on{background:linear-gradient(90deg,color-mix(in srgb,#ff3a1d 22%,var(--card)),color-mix(in srgb,#ff3a1d 8%,var(--card)));border-color:color-mix(in srgb,#ff3a1d 55%,var(--stroke))}
-.xrow.on .xn b{color:#ff6a3d}
+.xrow.on{background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 22%,var(--card)),color-mix(in srgb,var(--accent) 8%,var(--card)));border-color:color-mix(in srgb,var(--accent) 55%,var(--stroke))}
+.xrow.on .xn b{color:var(--strong)}
 .xi{width:50px;height:50px;border-radius:13px;background:var(--box);overflow:hidden;display:grid;place-items:center;flex:none;font-weight:800;font-size:15px;letter-spacing:.02em;color:var(--strong)}
 .xi img{width:100%;height:100%;object-fit:cover;display:block}
 .xn{flex:1;min-width:0}
@@ -738,7 +745,7 @@ html :is(input,textarea,[contenteditable="true"],#uid,#gspId,.sel-ok,#uid *,#gsp
 .xn span{display:block;margin-top:4px;font-size:12.5px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .asel-empty{padding:46px 22px;text-align:center;color:var(--t2);font-size:14px;line-height:1.65}
 .asel-empty[hidden],.asel-hint[hidden]{display:none}
-.asel-hint{display:block;width:100%;margin:0 0 10px;padding:11px 14px;border-radius:14px;border:1px dashed color-mix(in srgb,#ff3a1d 45%,var(--stroke));background:color-mix(in srgb,#ff3a1d 7%,transparent);color:#ff8a66;font:inherit;font-size:12.5px;font-weight:600;text-align:left;cursor:pointer}
+.asel-hint{display:block;width:100%;margin:0 0 10px;padding:11px 14px;border-radius:14px;border:1px dashed color-mix(in srgb,var(--accent) 45%,var(--stroke));background:color-mix(in srgb,var(--accent) 7%,transparent);color:var(--strong);font:inherit;font-size:12.5px;font-weight:600;text-align:left;cursor:pointer}
 .gempty{padding:30px 18px;border-radius:20px;border:1px dashed var(--stroke);text-align:center;color:var(--t2);font-size:14px;line-height:1.65;margin-bottom:10px}
 .gempty b{color:var(--strong)}
 </style>
@@ -792,15 +799,23 @@ html :is(input,textarea,[contenteditable="true"],#uid,#gspId,.sel-ok,#uid *,#gsp
 .pr2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
 .pr2>.card{padding:16px;display:flex;flex-direction:column;min-width:0;border-radius:20px}
 .pft{font-size:17px;font-weight:700;color:var(--strong);line-height:1.15}
-.idb{position:relative;margin-top:auto;border:1px solid var(--stroke);background:var(--in);border-radius:12px;padding:9px 12px 11px;min-width:0}
-.pft+.idb{margin-top:14px}
-.idb>div{flex:1;min-width:0}
-.idb small{display:block;font-size:11px;color:var(--t3);letter-spacing:.1em}
-.idb b{display:block;font-size:18px;font-weight:700;color:var(--t1);white-space:nowrap;margin-top:4px;line-height:1.1;letter-spacing:.02em}
-.idb button{position:absolute;top:3px;right:3px;background:none;border:0;color:var(--t3);padding:6px;cursor:pointer;display:grid}.idb button .ic{width:18px;height:18px}
 .pr2 .lic2{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 72%,#000),var(--accent));border-color:color-mix(in srgb,var(--accent) 70%,#fff 8%);color:var(--on);justify-content:space-between;gap:10px;position:relative;overflow:hidden}
 .lic2 .chip{align-self:flex-start;background:rgba(0,0,0,.22);color:var(--on)}
 .lic2 .lab{color:var(--on);opacity:.85;font-size:13px;line-height:1.3;margin:0}
+/* ===== Update 1.0: kartu Profil Pengguna (info akun, tidak bisa disalin) + Membership (ID + Copy). Semua warna dari --accent/--strong/--on tema aktif ===== */
+.pr2 .pfc{justify-content:flex-start;gap:12px;position:relative;overflow:hidden;
+  background:radial-gradient(120% 80% at 100% 0,color-mix(in srgb,var(--accent) 22%,transparent),transparent 62%),linear-gradient(145deg,color-mix(in srgb,var(--accent) 24%,#14171c),color-mix(in srgb,var(--accent) 8%,#0e1013));
+  border-color:transparent}
+.pfi{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;gap:10px;min-width:0;padding:6px 0 4px;border-top:0;font-size:15px;line-height:1.35;letter-spacing:.02em;color:var(--t2)}
+.pfi span{display:block;min-width:0;overflow-wrap:anywhere;word-break:break-all}
+.pfi span:first-child{color:var(--strong);font-weight:700;font-size:20px;line-height:1.2}
+.pfi span:last-child{color:color-mix(in srgb,var(--strong) 78%,var(--t2))}
+.pfc,.pfc *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;-webkit-tap-highlight-color:transparent}
+.lic2 .uidr{display:flex;align-items:center;gap:6px;min-width:0}
+.lic2 #uid{font-size:clamp(14px,4.6vw,19px);font-weight:700;line-height:1.1;letter-spacing:.03em;color:var(--on);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.lic2 .uidr button{flex:none;width:30px;height:30px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(0,0,0,.24);color:var(--on);cursor:pointer}
+.lic2 .uidr button .ic{width:16px;height:16px}
+@media (max-width:360px){.pfi{font-size:13px;gap:8px}.pfi span:first-child{font-size:17px}.lic2 .uidr button{width:28px;height:28px}}
 #v-profile .lic2 .pill{height:42px;padding:0 8px;font-size:12.5px;width:100%;background:rgba(0,0,0,.26);color:var(--on);box-shadow:none}
 #svc.svc2{position:relative;overflow:hidden;padding:18px 18px 16px;border-radius:22px;margin-top:12px}
 #svc .row{position:relative;z-index:1}
@@ -829,10 +844,72 @@ html :is(input,textarea,[contenteditable="true"],#uid,#gspId,.sel-ok,#uid *,#gsp
 .sech{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:24px 0 12px}
 .sech .sec{margin:0}
 .sech .vv{font-size:12px;color:var(--t2);padding:6px 12px;white-space:nowrap}
-@media (max-width:360px){.pft{font-size:15px}.idb b{font-size:16px}#v-profile .envtx b{font-size:19px}#v-profile .envring{width:70px;height:70px}}
+@media (max-width:360px){.pft{font-size:15px}#v-profile .envtx b{font-size:19px}#v-profile .envring{width:70px;height:70px}}
 @media (prefers-reduced-motion:reduce){#svc.fire .go,#svc.fire .go .ic{animation:none!important}}
 html.pxrm #svc.fire .go,html.pxrm #svc.fire .go .ic{animation:none!important}
+
+/* ===== Kartu Profil Pengguna: judul tebal + ikon pengguna di kanan teks; username / ID / kode unik rapat satu kelompok ===== */
+.pr2 .pfc{gap:7px}
+.pft{display:flex;align-items:center;flex-wrap:nowrap;gap:5px;min-width:0;font-size:clamp(13px,4vw,17px);font-weight:700!important;line-height:1.15;letter-spacing:.005em;-webkit-text-stroke:.25px currentColor}
+.pft span{white-space:nowrap;min-width:0}
+.pft .ic{width:1em;height:1em;flex:none;-webkit-text-stroke:0}
+.pfi{flex:0 0 auto;justify-content:flex-start;gap:1px;padding:0;line-height:1.15}
+.pfi span{line-height:1.15}
+.pfi span:first-child{line-height:1.1}
+@media (max-width:360px){.pr2 .pfc{gap:6px}.pfi{gap:0}}
 </style>
+<style id="px-dpi">
+/* ===== Smart DPI Custom (nyata): Lebar, Tinggi, DPI. Warna semua dari --accent tema aktif ===== */
+.lbpi:has(.dpc){padding-bottom:8px}
+.dpc{position:relative;overflow:hidden;border-radius:22px;padding:16px;
+  background:radial-gradient(120% 80% at 100% 0,color-mix(in srgb,var(--accent) 22%,transparent),transparent 62%),linear-gradient(145deg,color-mix(in srgb,var(--accent) 24%,#14171c),color-mix(in srgb,var(--accent) 8%,#0e1013));
+  border:1px solid color-mix(in srgb,var(--accent) 34%,var(--stroke));box-shadow:0 10px 26px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.05)}
+.lbp.open .dpc{animation:dpin .38s var(--px-out,cubic-bezier(.22,1,.36,1)) both}
+@keyframes dpin{from{opacity:0;transform:translate3d(0,10px,0) scale(.98)}to{opacity:1;transform:none}}
+.dpg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dpf{display:block;min-width:0}
+.dpw{margin-top:12px}
+.dpf>span,.dpf>.dpx{display:block;font-size:12.5px;color:var(--t2);margin:0 0 6px 2px;letter-spacing:.02em}
+.dpx::before{content:attr(data-id)}
+html[lang=en] .dpx::before{content:attr(data-en)}
+html[lang=pt] .dpx::before{content:attr(data-pt)}
+.dpf input{width:100%;height:56px;border-radius:16px;border:1px solid color-mix(in srgb,var(--stroke) 80%,transparent);background:rgba(0,0,0,.34);color:var(--strong);
+  font-family:"Chakra Petch","PX Num","GFF Latin",system-ui,sans-serif;font-weight:600;font-size:19px;letter-spacing:.08em;text-align:center;padding:0 12px;outline:0;
+  -webkit-appearance:none;appearance:none;-moz-appearance:textfield;font-variant-numeric:tabular-nums;
+  transition:border-color .2s,box-shadow .2s,background .2s,color .2s}
+.dpf input::-webkit-outer-spin-button,.dpf input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.dpf input::placeholder{color:var(--t3);font-weight:500;font-size:15px;letter-spacing:.04em;opacity:1}
+.dpf input:focus{border-color:var(--accent);background:rgba(0,0,0,.46);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 24%,transparent),0 0 18px -4px var(--accent)}
+.dpf.er input{border-color:#ff5a4d;box-shadow:0 0 0 3px rgba(255,90,77,.2);animation:dpsh .32s ease-out}
+@keyframes dpsh{20%{transform:translateX(-4px)}45%{transform:translateX(4px)}70%{transform:translateX(-2px)}100%{transform:none}}
+.dpi2{position:relative}
+.dpi2 input{padding:0 52px 0 12px}
+.dpi2 input.au{color:var(--t2)}
+.dpa{position:absolute;right:8px;top:14px;height:28px;padding:0 8px;border:0;border-radius:9px;background:rgba(255,255,255,.07);color:var(--t3);font-family:inherit;font-weight:700;font-size:10px;letter-spacing:.06em;cursor:pointer;transition:background .22s,color .22s}
+.dpa.on{background:color-mix(in srgb,var(--accent) 38%,transparent);color:var(--strong)}
+.dph{font-size:12px;line-height:1.4;color:var(--t2);margin:10px 2px 0}
+.dpo{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.dpo i{font-style:normal;padding:5px 10px;border-radius:50px;background:rgba(0,0,0,.28);border:1px solid color-mix(in srgb,var(--stroke) 70%,transparent);font-size:11px;color:var(--t2);letter-spacing:.04em;white-space:nowrap}
+.dpo b{font-family:"Chakra Petch","PX Num","GFF Latin",system-ui,sans-serif;font-weight:600;font-size:12px;color:var(--strong);letter-spacing:.06em}
+.dpn{font-size:11.5px;line-height:1.4;color:#ffb347;margin:8px 2px 0}
+.dpn:empty{display:none}
+.dps{max-height:0;opacity:0;overflow:hidden;margin-top:0;padding:0 12px;border-radius:12px;font-size:12.5px;line-height:1.4;border:1px solid transparent;transition:max-height .3s ease,opacity .25s ease,margin .3s ease,padding .3s ease}
+.dps.show{max-height:110px;opacity:1;margin-top:10px;padding:9px 12px}
+.dps.ok{background:rgba(52,211,120,.14);border-color:rgba(52,211,120,.35);color:#7ef0ad}
+.dps.er{background:rgba(255,90,77,.14);border-color:rgba(255,90,77,.38);color:#ff9a90}
+.dps.wt{background:color-mix(in srgb,var(--accent) 16%,transparent);border-color:color-mix(in srgb,var(--accent) 34%,transparent);color:var(--strong)}
+.dpb{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:14px}
+.dpb .lbpl{height:56px;padding:0 10px;border-radius:16px;font-size:15px;font-weight:700;letter-spacing:.02em;transition:opacity .2s,filter .2s}
+.dpb .dpr{background:rgba(255,255,255,.08);color:var(--t1);box-shadow:none}
+.dpb .dpt{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 72%,#000),var(--accent));color:var(--on)}
+.dpc.bz .dpb .lbpl{pointer-events:none;opacity:.6}
+.dpc.bz .dpt{animation:dpbz 1s ease-in-out infinite}
+@keyframes dpbz{50%{filter:brightness(1.25)}}
+@media (max-width:360px){.dpc{padding:14px}.dpf input{height:52px;font-size:17px}.dpa{top:12px}.dpb .lbpl{height:52px}}
+@media (prefers-reduced-motion:reduce){.dpc,.dps,.dpf.er input,.dpc.bz .dpt{animation:none!important;transition:none!important}}
+html.pxrm .dpc,html.pxrm .dps,html.pxrm .dpf.er input,html.pxrm .dpc.bz .dpt{animation:none!important;transition:none!important}
+</style>
+
 </head>
 <body>
 <div id="pxsplash" aria-hidden="true"><svg class="bc-logo" viewBox="0 0 1468 404"><use href="#bc-logo"/></svg></div>
@@ -858,7 +935,7 @@ html.pxrm #svc.fire .go,html.pxrm #svc.fire .go .ic{animation:none!important}
 
 <div class="app">
 <header>
-  <div class="ht"><h1 id="title">Profil</h1><small id="sub" class="sb">By Blaze Core</small></div>
+  <div class="ht"><h1 id="title">Profil</h1><small id="sub" class="sb">By Bradx</small></div>
   <div class="hp">
     <span class="vchip hv on" data-p="0">V1.0</span>
     <button class="vchip hv tap" data-p="1" aria-label="Salin ID"><i class="bd">ID</i><b id="hid">e0f42a93</b></button>
@@ -876,15 +953,13 @@ html.pxrm #svc.fire .go,html.pxrm #svc.fire .go .ic{animation:none!important}
   </section>
 
   <div class="pr2">
-    <section class="card pfc">
-      <div class="pft">Profil Pengguna</div>
-      <div class="idb">
-        <div><small>ID</small><b id="uid" class="cp">e0f42a93</b></div>
-        <button id="copy" aria-label="Salin ID"><svg class="ic"><use href="#i-copy"/></svg></button>
-      </div>
+    <section class="card pfc" id="pfc">
+      <div class="pft"><span>Profil Pengguna</span><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-person"/></svg></div>
+      <div class="pfi" id="pfi"><span id="pfUser">e0f42a93</span><span id="pfId">ID : 182</span><span id="pfCode">96dede9bf729094f</span></div>
     </section>
     <section class="card lic2">
-      <span class="chip"><svg class="ic"><use href="#i-person"/></svg>GRATIS</span>
+      <span class="chip">GRATIS</span>
+      <div class="uidr"><b id="uid" class="cp">e0f42a93</b><button id="copy" aria-label="Salin ID"><svg class="ic"><use href="#i-copy"/></svg></button></div>
       <p class="lab">Berlaku Sampai: Selamanya</p>
       <button class="pill" data-toast="Pembelian belum aktif di pratinjau">BELI / PERBARUI</button>
     </section>
@@ -997,12 +1072,11 @@ html.pxrm #svc.fire .go,html.pxrm #svc.fire .go .ic{animation:none!important}
  <div class="gm-sl" id="gmSl"><div class="gm-kn" id="gmKn"><svg viewBox="0 0 66 24"><path d="M4 3l15 9-15 9z"/><path d="M26 3l15 9-15 9z"/><path d="M48 3l15 9-15 9z"/></svg></div><span id="gmLb">Geser untuk Membuka</span></div>
 </div>
 <div class="scrim a" id="aselScrim"></div>
-<div class="bs asel" id="aselSheet" role="dialog" aria-label="App Selector" inert>
+<div class="bs asel" id="aselSheet" role="dialog" aria-label="Tambahan Aplikasi" inert>
  <div class="grab"></div>
  <div class="bh">
-  <div class="gb"><svg class="ic" viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="6" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="12" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg></div>
-  <div class="asel-tt"><h3>APP SELECTOR</h3><span id="aselCount">0 Ditambahkan</span></div>
   <button class="xb" id="aselX" aria-label="Tutup"><svg class="ic s"><use href="#s-x"/></svg></button>
+  <div class="asel-tt"><h3>TAMBAHAN APLIKASI</h3><span id="aselCount">0 Ditambahkan</span></div>
  </div>
  <label class="asel-s"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="aselQ" type="search" placeholder="Cari Aplikasi" aria-label="Cari Aplikasi" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></label>
  <div class="asel-tabs" id="aselTabs" role="tablist"><button class="on" role="tab" data-t="all">Semua</button><button role="tab" data-t="game">Game</button><button role="tab" data-t="app">Aplikasi</button><i></i><button role="tab" data-t="on">Ditambahkan</button><button role="tab" data-t="off">Belum Ditambahkan</button></div>
@@ -1154,10 +1228,25 @@ var $=function(s){return document.querySelector(s)};
 function seg(el,n,on){var c=el.children,i;if(c.length!==n){var h='';for(i=0;i<n;i++)h+='<i></i>';el.innerHTML=h;c=el.children}for(i=0;i<n;i++){var f=i<on;if(c[i]._on!==f){c[i]._on=f;c[i].classList.toggle('on',f)}}}
 var tt;function toast(m){var t=$('#toast');t.textContent=trs(m);t.classList.add('show');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('show')},1800)}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-toast]');if(b)toast(b.dataset.toast)});
+function pxCopyText(v,ok,fail){
+  function fb(){var r=false,t=null;try{t=document.createElement('textarea');t.value=v;t.setAttribute('readonly','');t.style.cssText='position:fixed;left:-9999px;top:0;opacity:0;font-size:16px';document.body.appendChild(t);t.focus();t.select();try{t.setSelectionRange(0,v.length)}catch(e){}r=document.execCommand('copy')}catch(e){r=false}try{if(t)document.body.removeChild(t)}catch(e){}return r}
+  try{if(navigator.clipboard&&navigator.clipboard.writeText&&window.isSecureContext){navigator.clipboard.writeText(v).then(ok,function(){fb()?ok():fail()});return}}catch(e){}
+  fb()?ok():fail()
+}
 $('#copy').onclick=function(){
-  var v=$('#uid').textContent;
-  try{navigator.clipboard.writeText(v).then(function(){toast('ID disalin')},function(){toast('Gagal menyalin ID')})}catch(e){toast('Gagal menyalin ID')}
+  var v=($('#uid').textContent||'').trim();if(!v){toast('Gagal menyalin ID');return}
+  pxCopyText(v,function(){toast('ID disalin')},function(){toast('Gagal menyalin ID')})
 };
+/* Info kartu Profil Pengguna: hanya tampilan, tidak bisa disalin. Nilai diturunkan stabil dari ID; ganti lewat window.PXP={user,id,code} bila data akun asli tersedia. */
+(function(){
+  function h(s){var a=2166136261,i;for(i=0;i<s.length;i++){a^=s.charCodeAt(i);a=Math.imul(a,16777619)>>>0}return a>>>0}
+  function x8(n){return('00000000'+n.toString(16)).slice(-8)}
+  window.pxProfFill=function(){var u=(($('#uid')||{}).textContent||'').trim(),P=window.PXP||{};
+    var user=P.user||u,id=P.id!=null?P.id:(h(u)%900+100),code=P.code||(x8(h(u+'#a'))+x8(h(u+'#b')));
+    var a=$('#pfUser'),b=$('#pfId'),c=$('#pfCode');if(a)a.textContent=user;if(b)b.textContent='ID : '+id;if(c)c.textContent=code};
+  pxProfFill();
+  ['copy','cut','dragstart'].forEach(function(ev){document.addEventListener(ev,function(e){var t=e.target;t=t&&t.nodeType===3?t.parentElement:t;var s=window.getSelection&&getSelection(),n=s&&s.anchorNode;n=n&&n.nodeType===3?n.parentElement:n;if((t&&t.closest&&t.closest('.pfc'))||(n&&n.closest&&n.closest('.pfc')))e.preventDefault()},true)});
+})();
 var pg=$('#pager'),nb=document.querySelectorAll('nav button'),cur=-1;
 /* ===== Transisi header (referensi video): judul, subjudul, chip ID/versi/level, dan ikon pengaturan berganti bersama pindah halaman.
    Hanya transform + opacity (Web Animations API, jalan di compositor). PXC.drift = geser horizontal kecil searah geseran (0 = crossfade murni seperti video). ===== */
@@ -1572,7 +1661,13 @@ var L='id',R={},D={
 'Tautan belum diisi':['Link not set yet','Link ainda não definido'],
 'Shizuku aktif':['Shizuku enabled','Shizuku ativado'],
 'SHIZUKU AKTIF':['SHIZUKU ACTIVE','SHIZUKU ATIVO'],
-'Shizuku dimatikan':['Shizuku disabled','Shizuku desativado']
+'Shizuku dimatikan':['Shizuku disabled','Shizuku desativado'],
+'Lebar':['Width','Largura'],
+'DPI custom':['Custom DPI','DPI personalizado'],
+'Terapkan':['Apply','Aplicar'],
+'Reset':['Reset','Redefinir'],
+'Otomatis':['Automatic','Automático'],
+'Lebar 720 sampai 2000, tinggi terisi otomatis. Kolom kosong tidak diubah.':['Width 720 to 2000, height fills in automatically. Empty fields are left unchanged.','Largura de 720 a 2000, a altura é preenchida automaticamente. Campos vazios não são alterados.']
 };
 Object.keys(D).forEach(function(k){D[k].forEach(function(v){if(!(v in D)&&!(v in R))R[v]=k})});
 function trs(x){var k=D[x]?x:(R[x]||x);if(L==='id'||!D[k])return k;return D[k][L==='en'?0:1]}
@@ -1633,7 +1728,7 @@ var TRI='<svg viewBox="0 0 24 24" fill="currentColor" style="transform:rotate(@@
 function chk(g,k,l,on){return '<div class="lbck'+(S[g][k]?' on':'')+'" data-g="'+g+'" data-k="'+k+'"><i><svg class="ic s"><use href="#s-ck"/></svg></i><span>'+l+'</span></div>'}
 function sld(k,t,ls){var n=ls.length-1,v=S[k];return '<div class="lbsl"><b>'+t+'</b><input type="range" min="0" max="'+n+'" step="1" value="'+v+'" data-k="'+k+'"><div class="lbl">'+ls.map(function(x,i){return '<span'+(i==v?' class="on"':'')+'>'+x+'</span>'}).join('')+'</div></div>'}
 var PN={
-dpi:function(){return '<div class="lbsub"><b>Pengaturan Awal</b><span id="lbDs" style="display:block;font-size:12px;color:var(--strong);margin:2px 0 6px"></span><p>Klik untuk membuat pengaturan DPI dan resolusi lanjutan</p><div class="lbdpi"><input type="number" id="lbDpi" min="120" max="800" value="'+S.dpi+'"><button class="lbpl" data-a="dpi">PASANG DPI</button></div></div><div class="lbsub"><b>Atur Ulang Resolusi dan DPI</b><p>Untuk mereset ketika sistem DPI dan Resolusi bermasalah, dengan fitur ini memudahkan untuk mereset kembali</p><button class="lbpl" data-a="dpir">RESET DPI</button></div>'},
+dpi:function(){return '<div class="dpc" id="dpc"><div class="dpg"><label class="dpf"><span>Lebar</span><input id="dpW" type="number" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="done" aria-label="Lebar"></label><div class="dpf"><span class="dpx" data-id="Tinggi" data-en="Height" data-pt="Altura"></span><div class="dpi2"><input id="dpH" type="number" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="done" placeholder="Otomatis" aria-label="Tinggi"><button type="button" class="dpa on" id="dpA" data-a="dpauto" aria-label="Otomatis">AUTO</button></div></div></div><label class="dpf dpw"><span>DPI custom</span><input id="dpD" type="number" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="done" aria-label="DPI custom"></label><p class="dph" id="dpHint"></p><div class="dpo" id="dpO"></div><p class="dpn" id="dpN"></p><div class="dps" id="dpS" role="status" aria-live="polite"></div><div class="dpb"><button type="button" class="lbpl dpr" data-a="dpir">Reset</button><button type="button" class="lbpl dpt" data-a="dpi">Terapkan</button></div></div>'},
 sens:function(){return sld('sens','Tingkat Sensitivitas<em id="lbSv"></em>',['Terendah','Rendah','Sedang','Tinggi','Tertinggi'])},
 acc:function(){return sld('clk','Klik Batas Waktu',['Terendah','Sedang','Tertinggi'])+sld('dbl','Batas Waktu Berganda',['Bawaan','Cepat','Lebih cepat','Tercepat','Peningkat'])},
 gp:function(){return '<div class="lbck2">'+chk('go','fr','Freezer scheduler')+chk('go','mc','Max Cached')+chk('go','mm','Memory Compaction')+chk('go','ik','Imperceptible Kill')+'</div>'},
@@ -1693,7 +1788,7 @@ function syncBd(){var a=q('[data-k=cz]'),b=q('[data-k=co]');a.value=S.cz;b.value
 var lab=q('#v-lab');
 lab.addEventListener('click',function(e){var t=e.target,b;
 var lkc=t.closest('.lbc.lk');if(lkc){toast('Terkunci \u00b7 butuh LV '+lkc.dataset.lv+' ('+ACT.NAME[+lkc.dataset.lv]+')');return}
-if(b=t.closest('[data-f]')){var id=b.dataset.f,on=!S.on[id];S.on[id]=on;b.setAttribute('aria-checked',on);var p=b.closest('.lbc').querySelector('.lbp');if(p)p.classList.toggle('open',on);var f=F.filter(function(x){return x.id==id})[0];BR.call(id,id=='rg'?rgPayload(on):{on:on,cfg:S},trs(f.t)+': '+trs(on?'Aktif':'Belum aktif'));if(id=='cc'&&on){setTimeout(function(){S.on.cc=false;b.setAttribute('aria-checked','false');save()},1200)}save();apply();return}
+if(b=t.closest('[data-f]')){var id=b.dataset.f,on=!S.on[id];S.on[id]=on;b.setAttribute('aria-checked',on);var p=b.closest('.lbc').querySelector('.lbp');if(p)p.classList.toggle('open',on);if(id=='dpi'&&on)dpRead();var f=F.filter(function(x){return x.id==id})[0];BR.call(id,id=='rg'?rgPayload(on):{on:on,cfg:S},trs(f.t)+': '+trs(on?'Aktif':'Belum aktif'));if(id=='cc'&&on){setTimeout(function(){S.on.cc=false;b.setAttribute('aria-checked','false');save()},1200)}save();apply();return}
 if(b=t.closest('[data-fl]')){qa('#lbFl button').forEach(function(x){x.classList.toggle('sel',x===b)});var k=b.dataset.fl;qa('.lbc').forEach(function(c){c.hidden=k!='all'&&c.dataset.c!=k});return}
 if(b=t.closest('[data-pk]')){S.pk=b.dataset.pk;qa('[data-pk]').forEach(function(x){x.classList.toggle('sel',x===b)});save();return}
 if(b=t.closest('.lbck')){var g=b.dataset.g,k2=b.dataset.k;S[g][k2]=S[g][k2]?0:1;b.classList.toggle('on',!!S[g][k2]);save();rogTick();if(g=='rog'&&S.on.rg)BR.call('rg',rgPayload(true),'');return}
@@ -1704,11 +1799,54 @@ if(b=t.closest('[data-a]')){var ac=b.dataset.a;
 if(ac=='rot')S.cr=(S.cr+45)%360;
 if(ac=='bdr'){S.cx=0;S.cy=0;S.cr=0;S.cz=32;S.co=93;S.cc='#ffffff';syncBd()}
 if(ac=='rgpos'){S.rx=12;S.ry=76;rogTick();toast('Posisi direset')}
-if(ac=='dpi'){var v=Math.round(+q('#lbDpi').value);if(!(v>=120&&v<=800)){toast('DPI 120–800');return}S.dpi=v;S.dpiA=v;BR.call('dpi',{cmd:'wm density '+v,dpi:v},'DPI dipasang: '+v)}
-if(ac=='dpir'){S.dpi=S.dpi0;S.dpiA=S.dpi0;q('#lbDpi').value=S.dpi0;BR.call('dpi_reset',{cmd:'wm density reset',dpi:S.dpi0},'DPI direset ke bawaan HP: '+S.dpi0)}
+if(ac=='dpi')dpApply(false);
+if(ac=='dpir')dpApply(true);
+if(ac=='dpauto')dpTogAuto();
 save();apply()}});
 lab.addEventListener('input',function(e){var el=e.target,k=el.dataset.k;if(!k||el.closest('.lbc.lk'))return;S[k]=+el.value;setP(el);qa('.lbl span',el.parentNode).forEach(function(s,i){s.classList.toggle('on',i==S[k])});save();apply();if(k=='sens')BR.call('sens',{level:S.sens,value:SVT[S.sens]},trs('Tingkat Sensitivitas')+': '+SVT[S.sens]);if(k=='clk'||k=='dbl')BR.call('acc',{clk:S.clk,dbl:S.dbl},trs('Akselerator Sentuh'));if((k=='rs'||k=='ro'||k=='rr')&&S.on.rg){rogTick();BR.call('rg',rgPayload(true),'')}});
-apply();applyLang();
+apply();
+/* ===== Smart DPI Custom: semua nilai dibaca/diterapkan lewat BlazeCore (wm size / wm density). Tanpa angka karangan. ===== */
+var DP={i:null,auto:true,dirty:false,busy:false,t:0};
+function dq(id){return q('#'+id)}
+function dpLim(){var i=DP.i||{ow:1080,oh:2400,odpi:420};return{wmin:Math.min(720,i.ow),wmax:Math.max(2000,i.ow),hmin:640,hmax:4800,dmin:Math.min(360,i.odpi),dmax:Math.max(900,i.odpi)}}
+function dpSt(k,m){var e=dq('dpS');if(!e)return;e.className='dps '+(m?'show ':'')+(k||'');if(m)e.textContent=m}
+function dpErr(id){var f=dq(id)&&dq(id).closest('.dpf');if(!f)return;f.classList.remove('er');void f.offsetWidth;f.classList.add('er');dq(id).focus();setTimeout(function(){f.classList.remove('er')},900)}
+function dpAutoFill(){var W=dq('dpW'),H=dq('dpH'),i=DP.i;if(!W||!H||!i||!DP.auto)return;var w=Math.round(+W.value);H.value=(W.value!==''&&w>0)?Math.round(w*i.oh/i.ow):''}
+function dpAutoUi(){var a=dq('dpA'),H=dq('dpH');if(a)a.classList.toggle('on',DP.auto);if(a)a.setAttribute('aria-pressed',DP.auto);if(H)H.classList.toggle('au',DP.auto)}
+function dpTogAuto(){DP.auto=!DP.auto;if(DP.auto){DP.dirty=true;dpAutoFill()}dpAutoUi()}
+function dpPaint(force){var i=DP.i,W=dq('dpW');if(!W||!i)return;
+  if(force||!DP.dirty){W.value=i.w;dq('dpD').value=i.dpi;dq('dpH').value=i.h;DP.auto=true;DP.dirty=false}
+  var L=dpLim();W.placeholder=i.w;dq('dpD').placeholder=L.dmin+' sampai '+L.dmax;
+  dq('dpHint').textContent='Lebar '+L.wmin+' sampai '+L.wmax+', tinggi terisi otomatis. Kolom kosong tidak diubah.';
+  dq('dpO').innerHTML='<i>Asli HP <b>'+i.ow+'\u00d7'+i.oh+' \u00b7 '+i.odpi+'</b> DPI</i><i>Aktif <b>'+i.w+'\u00d7'+i.h+' \u00b7 '+i.dpi+'</b> DPI</i>';
+  var n=[];if(i.preview)n.push('Pratinjau browser: nilai dari layar ini, tidak bisa mengubah sistem.');else{if(!i.access)n.push('Akses terbatas: aktifkan Shizuku atau ADB TCP/IP agar perubahan bisa diterapkan.');if(i.src!=='wm')n.push('Nilai asli HP diperkirakan karena perintah wm tidak terbaca.')}
+  dq('dpN').textContent=n.join(' ');dpAutoUi();if(L!=='id')applyLang(true)}
+function dpRead(){try{if(window.BlazeCore&&BlazeCore.displayRead){BlazeCore.displayRead();return}}catch(e){}
+  var r=window.devicePixelRatio||2.625,w=Math.round(Math.min(screen.width,screen.height)*r),h=Math.round(Math.max(screen.width,screen.height)*r),d=Math.round(r*160),o=S.dpl||{};
+  DP.i={w:o.w||w,h:o.h||h,dpi:o.d||d,ow:w,oh:h,odpi:d,access:false,preview:true,src:'perkiraan'};dpPaint(false)}
+window.pxDisp=function(o){if(!o)return;var res=o.msg!==undefined,i=res?o.info:o;if(i&&i.w){DP.i=i;S.dpl={w:i.w,h:i.h,d:i.dpi};save()}
+  if(res){DP.busy=false;clearTimeout(DP.t);var c=dq('dpc');if(c)c.classList.remove('bz');dpSt(o.ok?'ok':'er',o.msg);toast(o.msg);if(o.ok)DP.dirty=false}
+  dpPaint(res&&!!o.ok)};
+window.pxDpiSync=function(){if(!DP.busy)dpRead()};
+function dpApply(reset){if(DP.busy)return;var L=dpLim(),w=0,h=0,d=0;
+  if(!reset){var W=dq('dpW'),H=dq('dpH'),D=dq('dpD'),bad=null;
+    w=W.value===''?0:Math.round(+W.value);h=H.value===''?0:Math.round(+H.value);d=D.value===''?0:Math.round(+D.value);
+    if(W.value!==''&&!(w>=L.wmin&&w<=L.wmax))bad=['dpW','Lebar harus '+L.wmin+' sampai '+L.wmax];
+    else if(H.value!==''&&!(h>=L.hmin&&h<=L.hmax))bad=['dpH','Tinggi harus '+L.hmin+' sampai '+L.hmax];
+    else if(D.value!==''&&!(d>=L.dmin&&d<=L.dmax))bad=['dpD','DPI harus '+L.dmin+' sampai '+L.dmax];
+    else if(!w&&!h&&!d)bad=[null,'Isi Lebar, Tinggi, atau DPI dulu'];
+    if(bad){dpSt('er','Gagal: '+bad[1]);if(bad[0])dpErr(bad[0]);return}}
+  if(!window.BlazeCore||!BlazeCore.displayApply){dpSt('er','Gagal: perubahan sistem hanya bisa dilakukan di aplikasi Android, bukan di pratinjau browser.');return}
+  DP.busy=true;dq('dpc').classList.add('bz');dpSt('wt',reset?'Mengembalikan ke pengaturan awal HP\u2026':'Menerapkan\u2026');
+  clearTimeout(DP.t);DP.t=setTimeout(function(){if(DP.busy){DP.busy=false;dq('dpc').classList.remove('bz');dpSt('er','Gagal: tidak ada respons dari sistem.')}},20000);
+  try{BlazeCore.displayApply(JSON.stringify({w:w,h:h,dpi:d,reset:!!reset}))}catch(e){DP.busy=false;clearTimeout(DP.t);dq('dpc').classList.remove('bz');dpSt('er','Gagal: jembatan sistem tidak tersedia.')}}
+lab.addEventListener('input',function(e){var id=e.target.id;if(id!=='dpW'&&id!=='dpH'&&id!=='dpD')return;DP.dirty=true;dpSt('',''); 
+  if(id==='dpW')dpAutoFill();
+  if(id==='dpH'){if(e.target.value===''){DP.auto=true;dpAutoFill()}else DP.auto=false;dpAutoUi()}});
+lab.addEventListener('keydown',function(e){if(e.key==='Enter'&&/^dp[WHD]$/.test(e.target.id)){e.preventDefault();e.target.blur()}});
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&!DP.busy)dpRead()});
+dpRead();
+applyLang();
 })();
 </script>
 <script id="px-asel-js">

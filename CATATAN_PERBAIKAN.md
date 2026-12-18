@@ -1,5 +1,40 @@
 # Catatan Perbaikan Blaze Core Game Tools
 
+## Update 18: Smart DPI Custom nyata + rapikan kartu Profil Pengguna
+**BELUM dikompilasi dan belum dicoba di HP** (tidak ada Android SDK / browser di lingkungan pengerjaan). Yang sudah diuji: sintaks semua
+script di `index.html` (Node) dan logika UI (auto-tinggi, validasi, payload) lewat uji tiruan. Kotlin hanya ditinjau manual.
+
+### Smart DPI Custom (LV2) - bukan simulasi lagi
+- **File baru** `perf/DisplayCtl.kt`; `BlazeBridge` + `MainActivity` hanya menyambungkan (`displayRead()`, `displayApply(json)`, `density()`).
+- **Membaca nilai asli**: `wm size` / `wm density` (baris *Physical* = bawaan HP, *Override* = yang sedang aktif). Jika `wm` tidak terbaca:
+  `DisplayMetrics`, `Settings ... display_size_forced / display_density_forced`, `Display.Mode`, `getprop ro.sf.lcd_density`, dan nilai asli yang pernah
+  terbaca disimpan (SharedPreferences `display_cfg`). Status `src` = `wm` (pasti) atau `perkiraan`.
+  Contoh: DPI HP 350 -> kotak DPI langsung menampilkan 350 dan chip "Asli HP ... 350 DPI".
+- **Menerapkan**: `wm size LxT` dan `wm density N` lewat `ShellHub` (Shizuku atau ADB TCP/IP). Dua perintah terpisah, tidak pernah tertukar; hanya kolom
+  yang berubah yang dijalankan. Tanpa akses Penuh -> pesan gagal yang jelas (Android memang menolak tanpa izin itu).
+- **Verifikasi**: setelah perintah, sistem dibaca ulang (sampai 5x tiap 0,45 dtk) dan dicocokkan. Hanya yang cocok dilaporkan **Berhasil**;
+  selain itu **Gagal** + keterangan (mis. perangkat tidak mendukung).
+- **Reset**: `wm size reset` + `wm density reset` -> nilai asli HP, lalu dibaca ulang.
+- **Validasi** (di web dan diulang di native): Lebar 720-2000, Tinggi 640-4800, DPI 360-900. Batas otomatis dilebarkan bila nilai asli HP di luarnya
+  (HP 350 DPI tetap bisa menerapkan 350 / reset).
+- **Tinggi**: otomatis = `lebar x tinggi asli / lebar asli` (rasio layar asli). Mengubah Lebar memperbarui Tinggi; mengetik Tinggi manual mematikan AUTO;
+  mengosongkan Tinggi atau menekan AUTO menyalakannya lagi. Lebar + Tinggi manual dipakai apa adanya.
+- **Tersimpan**: nilai terakhir diterapkan disimpan native (`lw/lh/ld`) dan di `localStorage` (`px-lab.dpl`). Layar selalu membaca ulang dari sistem
+  saat dibuka, saat toggle dinyalakan, dan saat aplikasi kembali ke depan.
+- **UI**: kartu rounded bergradasi `--accent` tema aktif, angka font Chakra Petch, kotak berisi nilai (tidak kosong), tombol Reset (1) + Terapkan (2),
+  status Berhasil/Gagal berwarna, animasi buka kartu, getar kotak saat salah, tombol menyala berkedip saat bekerja; ikut tombol-tekan global.
+  Terjemahan EN/PT ditambah. Reduce Motion mematikan animasi baru.
+- Dihapus: jalur lama `dpi`/`dpi_reset` di `BlazeBridge` (regex `wm density`) dan panel lama (PASANG DPI / RESET DPI).
+- **Peringatan**: ekstrem (DPI sangat rendah/tinggi) bisa membuat layar sulit dipakai. Tombol Reset ada di kartu yang sama; bila layar terlalu kecil,
+  reset lewat `adb shell wm size reset; wm density reset`. Tidak ada auto-batal 15 detik (belum diminta).
+
+### Kartu Profil Pengguna
+- Jarak username / ID / kode unik dirapatkan: `gap` 10 -> 1px, `line-height` 1.1-1.15, tanpa `space-evenly`; judul ke grup info 12 -> 7px. Ukuran font info tidak diubah.
+- Ikon pengguna dipindah ke **kanan teks "Profil Pengguna"**; ikon di chip **GRATIS dihapus**.
+- Judul "Profil Pengguna": `font-weight:700 !important` + garis tipis agar setebal teks lain; ukuran `clamp(13px,4vw,17px)` supaya teks + ikon muat satu baris di kartu setengah lebar.
+- Posisi kartu, warna tema, gradient, dan fitur lain tidak disentuh.
+- Catatan: hanya satu gambar acuan (Smart DPI) yang masuk; "gambar kedua" untuk profil tidak terkirim, jadi susunan mengikuti deskripsi.
+
 ## Update 17: perbaikan build GitHub
 Belum bisa dikompilasi di lingkungan pengerjaan (tanpa Android SDK/internet). Yang dikerjakan: pembacaan menyeluruh semua
 Kotlin/manifest/resource, perbaikan titik berisiko, dan workflow yang selalu menampilkan penyebab gagal.
@@ -246,3 +281,28 @@ Hanya `assets/index.html`.
 - **Kartu Skor Lingkungan** (`.envtx`) tidak lagi membuka apa pun: kursor penunjuk dan animasi tekan dilepas.
 - Pemicu lain ikut dibersihkan agar tidak ada tombol mati: indikator `LVL n/3` di Game Space kini hanya penanda (bukan tombol), dan tombol "AKTIVASI · LV n/3" di panel tab Pengaturan Game Space dihapus.
 - Tombol Back tidak lagi memeriksa lembar aktivasi.
+
+## Update 14: App Selector menjadi "TAMBAHAN APLIKASI", warna dinamis, "By Bradx"
+Hanya `assets/index.html` (CSS `#px-asel` dan markup `#aselSheet`).
+- **Nama**: judul lembar kini `TAMBAHAN APLIKASI` (aria-label ikut diganti).
+- **Header**: ikon titik-titik (3x3) dihapus; di posisinya kini tombol **X** (`#aselX`, 46px) untuk menutup lembar. X yang lama di kanan dihapus agar tidak dobel. Tutup lewat X, ketuk latar, dan tombol Back Android tetap berfungsi.
+- **Warna dinamis**: semua warna merah tetap (`#ff3a1d`, `#ff6a3d`, `#ff7a52`, `#ff8a66`) dan override `--accent/--strong/--on` di lembar dihapus; kini memakai `--accent`, `--strong`, `--on` dari tema aktif (Abu, Oren, Biru, Hijau). Tab aktif memakai `--on` supaya teks tetap terbaca di tiap aksen (putih di Biru, gelap di lainnya).
+- **Responsif**: ukuran judul `clamp(15px, 5vw, 20px)` supaya muat di layar sempit; diuji 360x740 dan landscape 800x360, tanpa scroll horizontal.
+- **Subjudul Lobi**: "By Blaze Core" menjadi "By Bradx".
+- Tidak diubah: pencarian, tab filter, daftar aplikasi, penyimpanan `px-apps`, layer lain.
+Diuji di Chromium (tanpa APK): buka/tutup lewat X, Back, ketuk latar; 5 tab; 4 aksen. Kotlin tidak disentuh.
+
+## Update 15: tombol on/off X-Lab dikunci sejajar
+Hanya `assets/index.html` (CSS kartu fitur X-Lab, `.lbfh` / `.lbfx`).
+- Header kartu kini grid 3 kolom (ikon | teks | tombol). Kolom tombol selalu menempel di tepi kanan kartu, jadi semua tombol on/off sejajar, baik deskripsi 1 baris (mis. Akselerator Sentuh) maupun 3 baris, juga pada kartu terkunci (badge LV) dan kartu dengan tombol reset (Kustomisasi Bidik).
+- Diuji di Chromium pada lebar 320, 360, 412, dan 800 px: jarak tombol ke tepi kanan kartu sama untuk ke-9 kartu.
+- Tombol X di sisi kanan lembar TAMBAHAN APLIKASI sudah dihapus sejak Update 14 (kini hanya X di kiri). Bila masih tampil di HP, berarti APK yang terpasang masih build lama: build ulang dari zip ini.
+
+## Update 1.0 (blaze update1.0): kartu Profil Pengguna & Membership
+Hanya `assets/index.html` (markup `.pr2`, CSS blok "Update 1.0", JS salin ID).
+- **Membership (kanan)**: urutan dari atas: ikon pengguna + badge GRATIS, **ID teks biasa + ikon Copy**, "Berlaku Sampai: Selamanya", tombol BELI / PERBARUI. Kotak/input ID dihapus. Id elemen `#uid` dan `#copy` dipertahankan, jadi chip ID di header tetap menyalin.
+- **Salin ID**: `pxCopyText()` memakai Clipboard API, lalu cadangan `execCommand('copy')` bila API tidak tersedia di WebView (halaman dimuat dari `file:///android_asset`). Toast "ID disalin" / "Gagal menyalin ID".
+- **Profil Pengguna (kiri)**: judul + 3 baris teks kecil (kode akun, `ID : n`, kode unik panjang). Tidak bisa diseleksi/disalin (`user-select:none`, blok event copy/cut/dragstart), tanpa ikon Copy/Paste dan tanpa "Verified Access".
+- **Data kartu kiri**: aplikasi belum punya sumber data akun, jadi nilainya diturunkan stabil dari ID (`pxProfFill()` di JS). Untuk data asli, isi `window.PXP = {user, id, code}` sebelum halaman dimuat.
+- **Tema**: gradient, border, ikon, dan teks kedua kartu memakai `--accent/--strong/--on` (diuji Abu, Oren, Biru, Hijau).
+- Responsif diuji 320, 360, 411 px: tinggi kedua kartu sama, tanpa teks terpotong atau scroll horizontal. Kotlin dan fitur lain tidak diubah.
