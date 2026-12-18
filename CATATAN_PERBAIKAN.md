@@ -1,5 +1,41 @@
 # Catatan Perbaikan Blaze Core Game Tools
 
+## Update 19: Game Space carousel (mengikuti video referensi), latar/aksen per game, layer 9 titik, ikon Profil Pengguna
+**BELUM dikompilasi sebagai APK dan belum dicoba di HP** (tidak ada Android SDK di lingkungan pengerjaan). Yang sudah diuji: sintaks semua script,
+dan seluruh alur UI di Chromium dengan stub `BlazeCore` + ikon tiruan (lanskap 2400x1080, potret 393/360 px): swipe sentuh, flick, snap, tombol 9 titik.
+Hanya `assets/index.html` yang diubah. Tidak ada perubahan Kotlin.
+
+### 1. Sistem Game Space (daftar nyata)
+- Kartu dibuat dari `GM` (daftar game yang benar-benar terdaftar / ditambahkan lewat Tambahan Aplikasi). Game baru/dihapus otomatis muncul/hilang
+  (sinkron tiap detik saat Game Space terbuka; tidak membangun ulang saat jari/animasi sedang berjalan).
+- Ikon, nama, versi, waktu main diambil dari `BlazeCore.gameInfo` (PackageManager) = data aplikasi asli. Tombol LUNCURKAN meluncurkan game yang sedang fokus.
+- Ketuk kartu samping = pindah fokus; tombol pengaturan di kartu fokus = detail game (fungsi lama `gmOpen`).
+
+### 2. Animasi pergantian game
+- Geser kiri/kanan (Pointer Events, 1:1 mengikuti jari, rubber-band di tepi), lepas = spring kritis tanpa overshoot (omega 14) dengan kecepatan lepas jari
+  diteruskan; flick pendek tetap pindah. Snap selalu berhenti tepat di posisi fokus. Maks. 2 kartu per geseran.
+- Geometri dari video (kanvas 1640x720): kartu fokus 568x320 @x74; kartu samping skala 0,8 (454x256), jarak 24, sejajar tengah vertikal;
+  opacity 1 -> .66 -> .5 -> .34 -> .18; kartu yang ditinggalkan meluncur ke kiri sambil memudar; kartu ke-4 terlihat sedikit di tepi kanan.
+- Kartu samping lebih gelap (lapisan peredup) dan gradien aksen bawahnya melemah; tombol pengaturan hanya muncul di kartu fokus.
+- Hanya `transform` + `opacity` yang diubah per frame (lapisan GPU); kartu di luar jangkauan `visibility:hidden`. Tidak ada render ulang halaman.
+- Gesture: area geser hanya baris kartu (`touch-action:none`), geseran vertikal dilepas, tap tombol tetap jalan, klik setelah geseran diabaikan.
+  Di layar potret (Game Space diputar 90 derajat) sumbu geser dikonversi. Panah kiri/kanan keyboard juga berfungsi.
+- Tab header selain Beranda (panel di sisi kanan) menyembunyikan kartu samping dan mematikan geser supaya tidak bertumpuk.
+
+### 3. Latar, aksen, logo
+- Aksen halaman (`--gx` via `@property`, transisi .5s) mengikuti warna dominan ikon game fokus (kuning digeser ke oranye supaya teks putih terbaca dan
+  identitas merah/oranye Blaze Core tetap). Latar = ikon game diperkecil 20x12 lalu direntangkan (blur tanpa filter), crossfade .6s, opacity .30.
+- Latar kartu diturunkan sedikit (opacity .86); ikon asli game tampil sebagai overlay kiri-bawah kartu dengan ring + bayangan agar kontras. Tiap game memakai ikonnya sendiri.
+- Teks nama + paket di bawah kartu berganti dengan fade-slide pendek.
+
+### 4. Tombol 9 titik
+- Hanya memunculkan layer Pusat Kontrol di atas Game Space (tanpa ganti halaman). Sebelumnya tab ikon pengguna/pengaturan di header ikut menyala seolah
+  membuka halamannya; itu dihapus. Animasi muncul (slide + fade .34s) dan hilang (.26s) lebih halus; tap area gelap / tombol X / Back menutup.
+
+### 5. Ikon Profil Pengguna
+- Judul "Profil Pengguna" kini punya ikon pengguna di KIRI dan KANAN teks, satu baris (font menyesuaikan lebar kartu; diuji 393 dan 360 px).
+  Baris "Layanan Pengguna" tidak diubah (terlalu sempit untuk dua ikon tambahan di layar kecil).
+
 ## Update 18: Smart DPI Custom nyata + rapikan kartu Profil Pengguna
 **BELUM dikompilasi dan belum dicoba di HP** (tidak ada Android SDK / browser di lingkungan pengerjaan). Yang sudah diuji: sintaks semua
 script di `index.html` (Node) dan logika UI (auto-tinggi, validasi, payload) lewat uji tiruan. Kotlin hanya ditinjau manual.

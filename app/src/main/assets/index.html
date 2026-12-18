@@ -134,7 +134,7 @@ button.chip{border:0;font-family:inherit;cursor:pointer}
 .lt{color:var(--t2);font-size:14px;line-height:1.5;margin:6px 0 16px}
 .vchip.sq{pointer-events:auto;padding:0;cursor:pointer;color:var(--strong)}
 :root[data-accent=oren]{--accent:#e8601c;--strong:#ff8f52}
-:root[data-accent=biru]{--accent:#0130f8;--strong:#4a6dff;--on:#fff}
+:root[data-accent=biru]{--accent:#4169e1;--strong:#7f9bf0;--on:#fff}
 :root[data-accent=hijau]{--accent:#25b765;--strong:#4be28c}
 .scrim{position:fixed;inset:0;z-index:44;background:rgba(0,0,0,.55);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
 .scrim.on{opacity:1;visibility:visible;transition:opacity .3s}.scrim.l{z-index:47}
@@ -286,14 +286,17 @@ button.chip{border:0;font-family:inherit;cursor:pointer}
 .addg{margin-left:auto;display:flex;align-items:center;gap:10px;height:46px;padding:0 7px 0 18px;border:0;border-radius:50px;background:var(--chip);color:var(--strong);font-family:inherit;font-weight:700;font-size:15px;cursor:pointer}
 .addg .pl{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 30%,transparent);color:var(--t1)}
 .addg .pl .ic{width:16px;height:16px}
-.gi{display:flex;align-items:center;gap:14px;padding:14px 16px;margin-bottom:10px;border-radius:20px;background:var(--card);border:1px solid var(--stroke);cursor:pointer}
-.gi:active{filter:brightness(1.12)}
-.gi .ico{width:54px;height:54px;border-radius:13px;background:var(--box);color:var(--strong);display:grid;place-items:center;flex:none}
-.gi .ico .ic{width:26px;height:26px}
-.gi .nm{flex:1;min-width:0}.gi .nm b{display:block;font-size:19px;font-weight:700}
-.gi .nm span{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:14px;color:var(--t2)}
-.gi .nm .ic{width:16px;height:16px}
-.gi .go{width:44px;height:44px;border-radius:50%;background:var(--box);color:var(--strong);display:grid;place-items:center;flex:none}
+/* Kartu game: gaya referensi eFootball (gelap, tanpa stroke, cahaya blur dari ikon game, tombol panah bulat) */
+.gi{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:18px;padding:16px;margin-bottom:12px;border-radius:22px;border:0;outline:0;box-shadow:none;background:color-mix(in srgb,var(--accent) 3%,#131514);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.gi:active{filter:brightness(1.14)}
+.gi .gl{position:absolute;z-index:-1;left:-14%;top:-80%;width:68%;height:260%;object-fit:cover;pointer-events:none;opacity:.55;filter:blur(30px) saturate(1.8) brightness(.9);-webkit-mask-image:linear-gradient(90deg,#000 10%,transparent 100%);mask-image:linear-gradient(90deg,#000 10%,transparent 100%)}
+.gi.ng::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60% 150% at 6% 50%,color-mix(in srgb,var(--accent) 30%,transparent),transparent 72%)}
+.gi::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,transparent 35%,rgba(0,0,0,.22) 100%)}
+.gi .ico{width:56px;height:56px;padding:3px;border-radius:15px;background:rgba(6,8,7,.5);color:var(--strong);display:grid;place-items:center;flex:none;font-weight:800;font-size:17px;letter-spacing:.02em;overflow:hidden}
+.gi .ico img{width:100%;height:100%;object-fit:cover;display:block;border-radius:12px}
+.gi .nm{flex:1;min-width:0}
+.gi .nm b{display:block;font-size:19px;font-weight:700;line-height:1.2;color:#fff;letter-spacing:.005em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gi .go{width:40px;height:40px;border-radius:50%;background:#1f2525;color:#a4acac;display:grid;place-items:center;flex:none}
 .gi .go .ic{width:18px;height:18px}
 .app::before{content:"";position:absolute;inset:0 0 auto 0;height:46%;z-index:-1;pointer-events:none;opacity:0;transition:opacity .3s ease;background:radial-gradient(110% 70% at 85% 0%,color-mix(in srgb,var(--accent) 28%,transparent),transparent 72%),linear-gradient(180deg,color-mix(in srgb,var(--accent) 10%,transparent),transparent 60%)}
 .app.lobi::before{opacity:1}
@@ -303,9 +306,6 @@ button.chip{border:0;font-family:inherit;cursor:pointer}
 .gc-sp{--spbg:color-mix(in srgb,var(--accent) 40%,var(--card));background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 54%,var(--card)),color-mix(in srgb,var(--accent) 30%,var(--card)))}
 .gc-spl{color:color-mix(in srgb,var(--accent) 45%,#fff);display:grid;place-items:center}
 .gc-spl svg{width:46px;height:46px}
-.gi{background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 12%,var(--card)),var(--card) 55%,color-mix(in srgb,var(--accent) 6%,var(--card)))}
-.gi .ico{font-weight:800;font-size:17px;letter-spacing:.02em;overflow:hidden}
-.gi .ico img{width:100%;height:100%;object-fit:cover;display:block}
 .gm{padding-top:0!important}
 .gm-top{position:relative;margin:0 calc(-16px - var(--sal,0px)) 0 calc(-16px - var(--sal,0px));padding:0 16px 18px;overflow:hidden;min-height:176px;display:flex;flex-direction:column;justify-content:flex-end;border-radius:28px 28px 0 0}
 .gm-top .grab{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:2}
@@ -529,8 +529,8 @@ html,body{height:100%;height:100dvh;-webkit-text-size-adjust:100%;text-size-adju
 }
 </style>
 <style id="px-motion">
-/* ===== Biru Laut = biru gambar B (#0130f8), warna polos ===== */
-:root[data-accent=biru]{--accent:#0130f8;--strong:#4a6dff;--on:#fff}
+/* ===== Biru = Royal Blue (#4169e1), warna polos ===== */
+:root[data-accent=biru]{--accent:#4169e1;--strong:#7f9bf0;--on:#fff}
 :root[data-accent=biru] .env .segs i.on{background:var(--ink)}
 /* ===== Kotak pantauan layer 1 diperbesar ===== */
 #v-profile .grid{gap:16px}
@@ -704,7 +704,7 @@ html :is(input,textarea,[contenteditable="true"],#uid,#gspId,.sel-ok,#uid *,#gsp
 .lbfh{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center}
 .lbfx{justify-self:end;margin-left:0}
 .lbfx .tg{flex:none}
-.lbkb{display:none;align-items:center;gap:4px;font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--t2);padding:4px 8px;border-radius:50px;background:rgba(255,255,255,.08)}
+.lbkb{display:none;align-items:center;gap:5px;white-space:nowrap;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--t2);padding:4px 8px;border-radius:50px;background:rgba(255,255,255,.08)}
 .lbc.lk .lbkb{display:inline-flex}.lbc.lk{filter:saturate(.35);opacity:.7}.lbc.lk .tg{pointer-events:none}
 .lbpi{padding-top:16px}
 .lbfl button{height:48px;padding:0 20px;font-size:15px}
@@ -755,9 +755,9 @@ html :is(input,textarea,[contenteditable="true"],#uid,#gspId,.sel-ok,#uid *,#gsp
 .cc.open{pointer-events:auto;visibility:visible;transition:none}
 .cc-sc{position:absolute;left:-200vmax;right:-200vmax;top:calc(138*var(--p));bottom:-200vmax;background:rgba(0,0,0,.56);opacity:0;transition:opacity .28s ease}
 .cc.open .cc-sc{opacity:1}
-.cc-p{position:absolute;left:0;right:0;top:calc(287*var(--p));bottom:-200vmax;background:rgba(255,255,255,.16);transform:translate3d(0,105%,0);transition:transform .32s cubic-bezier(.22,1,.36,1);
+.cc-p{position:absolute;left:0;right:0;top:calc(287*var(--p));bottom:-200vmax;background:rgba(255,255,255,.16);transform:translate3d(0,105%,0);opacity:0;transition:transform .26s cubic-bezier(.4,0,.2,1),opacity .2s ease;will-change:transform,opacity;
  clip-path:polygon(0 calc(40*var(--p)),calc(40*var(--p)) 0,calc(100% - 40*var(--p)) 0,100% calc(40*var(--p)),100% 100%,0 100%)}
-.cc.open .cc-p{transform:none}
+.cc.open .cc-p{transform:none;opacity:1;transition:transform .34s cubic-bezier(.22,1,.36,1),opacity .24s ease}
 .cc-pi{position:absolute;inset:1px 1px 0 1px;background:linear-gradient(180deg,#1b1615,#100d0d);
  clip-path:polygon(0 calc(39*var(--p)),calc(39*var(--p)) 0,calc(100% - 39*var(--p)) 0,100% calc(39*var(--p)),100% 100%,0 100%)}
 .cc-pi::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 90% at 50% 0%,color-mix(in srgb,var(--ac) 12%,transparent),transparent 75%)}
@@ -782,6 +782,39 @@ html :is(input,textarea,[contenteditable="true"],#uid,#gspId,.sel-ok,#uid *,#gsp
 .cc-c:focus-visible{background:var(--ac)}
 .pxrm .cc-p,.pxrm .cc-sc{transition:none}
 @media (prefers-reduced-motion:reduce){.cc-p,.cc-sc{transition:none}}
+</style>
+<style id="px-gcar">
+/* ===== Game Space: carousel game (referensi video). Satuan --p = skala kanvas 1640x720.
+   Kartu fokus 568x320 di x=74; kartu samping skala .8 (454x256), jarak 24, sejajar tengah vertikal.
+   Posisi/skala/opacity kartu dihitung JS per frame (hanya transform + opacity => dikomposit GPU). ===== */
+@property --gx{syntax:"<color>";inherits:true;initial-value:#ff3a1d}
+.gsp{--gx:#ff3a1d;--accent:var(--gx);transition:opacity .35s ease,visibility 0s .35s,--gx .5s cubic-bezier(.22,1,.36,1)}
+.gsp.open{transition:opacity .35s ease,--gx .5s cubic-bezier(.22,1,.36,1)}
+/* latar: gambar game aktif (diperkecil jadi ~20px lalu direntangkan = blur gratis), crossfade antar game, opacity diturunkan agar lembut */
+.gz-bs{position:absolute;inset:-4%;z-index:0;pointer-events:none;background:center/cover no-repeat;opacity:0;transition:opacity .6s cubic-bezier(.22,1,.36,1);will-change:opacity}
+.gz-bs.on{opacity:.3}
+.gz-car{position:absolute;left:0;top:calc(140*var(--p));width:100%;height:calc(360*var(--p));overflow:hidden;touch-action:none;-webkit-tap-highlight-color:transparent;contain:layout paint}
+.gz-k{--kc:#ff3a1d;position:absolute;left:calc(74*var(--p));top:calc(22*var(--p));width:calc(568*var(--p));height:calc(320*var(--p));overflow:hidden;transform-origin:0 50%;background:#16110f;cursor:pointer;backface-visibility:hidden;will-change:transform,opacity;
+ clip-path:polygon(0 0,calc(100% - 28*var(--p)) 0,100% calc(28*var(--p)),100% 100%,calc(28*var(--p)) 100%,0 calc(100% - 28*var(--p)))}
+.gz-k .gz-art{opacity:.86;background:linear-gradient(135deg,color-mix(in srgb,var(--kc) 55%,#3a2a20),#2a1d18) center/cover no-repeat}
+.gz-kv{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.12) 20%,color-mix(in srgb,var(--kc) 72%,transparent) 100%)}
+.gz-kd{position:absolute;inset:0;pointer-events:none;background:#0a0807;opacity:0}
+.gz-k .gz-i{background:rgba(0,0,0,.4);box-shadow:0 0 0 1px rgba(255,255,255,.3),0 calc(6*var(--p)) calc(18*var(--p)) rgba(0,0,0,.5)}
+.gz-k .gz-g b{text-shadow:0 1px calc(6*var(--p)) rgba(0,0,0,.5);white-space:nowrap;max-width:calc(380*var(--p));overflow:hidden;text-overflow:ellipsis}
+.gz-k .gz-g span{white-space:nowrap}
+.gz-k .gz-set{opacity:0}
+.gz-car.drg .gz-k{cursor:grabbing}
+/* tab selain Beranda memakai panel di sisi kanan: kartu samping disembunyikan dulu agar tidak bertumpuk */
+@keyframes gzfo{to{opacity:0}}
+@keyframes gzfi{from{opacity:0}}
+.gz-car.solo .gz-k.sd{animation:gzfo .2s ease forwards;pointer-events:none}
+.gz-car.back .gz-k.sd{animation:gzfi .28s ease backwards}
+.pxrm .gz-bs,.pxrm .gsp{transition:none}
+@media (prefers-reduced-motion:reduce){.gz-bs,.gsp,.gsp.open{transition:none}.gz-car.solo .gz-k.sd,.gz-car.back .gz-k.sd{animation:none}}
+/* judul "Profil Pengguna": ikon pengguna di kiri DAN kanan teks, satu baris, tidak bertabrakan di layar sempit */
+.pr2 .pfc .pft{font-size:clamp(11.5px,3.3vw,16px);gap:4px;justify-content:flex-start}
+.pr2 .pfc .pft .ic{width:1.05em;height:1.05em}
+.pft .ic.pl{order:-1}
 </style>
 <style id="px-l1">
 /* ===== Layer 1 (Profil): tata letak baru, desain/ikon/tema tetap ===== */
@@ -827,7 +860,6 @@ html :is(input,textarea,[contenteditable="true"],#uid,#gspId,.sel-ok,#uid *,#gsp
 #svc .mcs{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;position:relative;z-index:1}
 #svc .mc{display:inline-flex;gap:8px;align-items:baseline;padding:7px 12px;border-radius:10px;background:var(--in);border:1px solid var(--stroke);font-size:14px;font-weight:700;color:var(--t1)}
 #svc .mc i{font-style:normal;font-weight:500;font-size:12px;color:var(--t3);letter-spacing:.06em}
-#svc .svcwm{position:absolute;right:-20px;bottom:-26px;width:140px;height:140px;color:var(--strong);opacity:.07;pointer-events:none;stroke-width:1.2}
 /* tombol pemicu layer aktivasi */
 #svc .go{position:relative;width:42px;height:42px;border-radius:50%;place-items:center;padding:0;margin-left:8px;background:var(--box);border:1px solid var(--stroke);color:var(--strong);flex:none}
 #svc .go .ic{width:20px;height:20px}
@@ -954,7 +986,7 @@ html.pxrm .dpc,html.pxrm .dps,html.pxrm .dpf.er input,html.pxrm .dpc.bz .dpt{ani
 
   <div class="pr2">
     <section class="card pfc" id="pfc">
-      <div class="pft"><span>Profil Pengguna</span><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-person"/></svg></div>
+      <div class="pft"><span>Profil Pengguna</span><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-person"/></svg><svg class="ic pl" aria-hidden="true" focusable="false"><use href="#i-person"/></svg></div>
       <div class="pfi" id="pfi"><span id="pfUser">e0f42a93</span><span id="pfId">ID : 182</span><span id="pfCode">96dede9bf729094f</span></div>
     </section>
     <section class="card lic2">
@@ -966,7 +998,6 @@ html.pxrm .dpc,html.pxrm .dps,html.pxrm .dpf.er input,html.pxrm .dpc.bz .dpt{ani
   </div>
 
   <section class="card svc2" id="svc">
-    <svg class="ic svcwm" aria-hidden="true"><use href="#i-shield"/></svg>
     <div class="row">
       <div class="box"><svg class="ic"><use href="#i-shield"/></svg></div>
       <div class="ph">Layanan Pengguna</div>
@@ -1072,11 +1103,11 @@ html.pxrm .dpc,html.pxrm .dps,html.pxrm .dpf.er input,html.pxrm .dpc.bz .dpt{ani
  <div class="gm-sl" id="gmSl"><div class="gm-kn" id="gmKn"><svg viewBox="0 0 66 24"><path d="M4 3l15 9-15 9z"/><path d="M26 3l15 9-15 9z"/><path d="M48 3l15 9-15 9z"/></svg></div><span id="gmLb">Geser untuk Membuka</span></div>
 </div>
 <div class="scrim a" id="aselScrim"></div>
-<div class="bs asel" id="aselSheet" role="dialog" aria-label="Tambahan Aplikasi" inert>
+<div class="bs asel" id="aselSheet" role="dialog" aria-label="Tambah Game" inert>
  <div class="grab"></div>
  <div class="bh">
   <button class="xb" id="aselX" aria-label="Tutup"><svg class="ic s"><use href="#s-x"/></svg></button>
-  <div class="asel-tt"><h3>TAMBAHAN APLIKASI</h3><span id="aselCount">0 Ditambahkan</span></div>
+  <div class="asel-tt"><h3>TAMBAH GAME</h3><span id="aselCount">0 Ditambahkan</span></div>
  </div>
  <label class="asel-s"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="aselQ" type="search" placeholder="Cari Aplikasi" aria-label="Cari Aplikasi" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></label>
  <div class="asel-tabs" id="aselTabs" role="tablist"><button class="on" role="tab" data-t="all">Semua</button><button role="tab" data-t="game">Game</button><button role="tab" data-t="app">Aplikasi</button><i></i><button role="tab" data-t="on">Ditambahkan</button><button role="tab" data-t="off">Belum Ditambahkan</button></div>
@@ -1086,7 +1117,7 @@ html.pxrm .dpc,html.pxrm .dps,html.pxrm .dpf.er input,html.pxrm .dpc.bz .dpt{ani
   <div class="asel-empty" id="aselEmpty" hidden></div>
  </div>
 </div>
-<div class="gsp" id="gsp" role="dialog" aria-label="Game Space" inert><div class="gsp-in"><div class="gz">
+<div class="gsp" id="gsp" role="dialog" aria-label="Game Space" inert><i class="gz-bs" id="gzBgA"></i><i class="gz-bs" id="gzBgB"></i><div class="gsp-in"><div class="gz">
  <div class="gz-bg"></div>
  <i class="gz-dot" style="left:42%;top:25%"></i><i class="gz-dot" style="left:43%;top:29%;opacity:.35"></i><i class="gz-dot" style="left:56%;top:12%;opacity:.25"></i><i class="gz-dot" style="left:96%;top:29%;opacity:.4"></i><i class="gz-dot" style="left:99%;top:29%"></i><i class="gz-dot" style="left:33%;top:12%;opacity:.3"></i>
  <div class="gz-top">
@@ -1103,10 +1134,7 @@ html.pxrm .dpc,html.pxrm .dps,html.pxrm .dpf.er input,html.pxrm .dpc.bz .dpt{ani
   <div class="gz-sep" style="right:calc(76*var(--p))"></div>
   <button class="gz-pw" id="gspBack" aria-label="Keluar dari Game Space"><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></button>
  </div>
- <div class="gz-card"><div class="gz-art" id="gspArt"></div>
-  <button class="gz-set" id="gspSet" aria-label="Pengaturan game"><svg viewBox="0 0 24 24" width="55%" height="55%" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
-  <div class="gz-g"><div class="gz-i" id="gspIco">FF</div><div><b id="gspName">Free Fire</b><span id="gspMeta">0m · v—</span></div></div>
- </div>
+ <div class="gz-car" id="gzCar" role="listbox" aria-label="Daftar game" aria-orientation="horizontal"></div>
  <div class="gz-nm"><b id="gspName2">Free Fire</b><span id="gspPkg">com.dts.freefireth</span></div>
  <div class="gz-act">
   <button class="gz-go" id="gspGo">LUNCURKAN</button>
@@ -1139,7 +1167,7 @@ html.pxrm .dpc,html.pxrm .dps,html.pxrm .dpf.er input,html.pxrm .dpc.bz .dpt{ani
  <div class="grab"></div>
  <div class="bh"><div class="gb"><svg class="ic"><use href="#i-settings"/></svg></div><h3>Pengaturan</h3><button class="xb" data-close="set" aria-label="Tutup"><svg class="ic s"><use href="#s-x"/></svg></button></div>
  <section class="sc2"><div class="sr"><div><h4>Bahasa</h4><p>Pilih bahasa yang kamu inginkan</p></div><button class="pillb" id="langBtn"><span id="langName">Default Sistem</span><svg class="ic" style="width:16px;height:16px"><use href="#i-chev"/></svg></button></div></section>
- <section class="sc2"><h4>Warna Tema</h4><p>Sesuaikan warna aksen aplikasi</p><div class="sw3"><button class="sw" data-a="oren"><i style="background:#e8601c"><svg class="ic s"><use href="#s-ck"/></svg></i>Oren</button><button class="sw" data-a="biru"><i style="background:linear-gradient(135deg,#0118c9,#0130f8 50%,#3f6bff)"><svg class="ic s"><use href="#s-ck"/></svg></i>Biru Laut</button><button class="sw" data-a="hijau"><i style="background:#25b765"><svg class="ic s"><use href="#s-ck"/></svg></i>Hijau</button><button class="sw sel" data-a="abu"><i style="background:#7f8c9a"><svg class="ic s"><use href="#s-ck"/></svg></i>Abu-abu</button></div></section><section class="sc2" id="lgSec"><h4>Warna Logo</h4><p>Atur warna simbol dan tulisan logo Blaze Core</p><div class="lgpv"><svg class="bc-logo" viewBox="0 0 1468 404" role="img" aria-label="Blaze Core Game Tools"><use href="#bc-logo"/></svg></div><div class="lgr" data-p="sym"><b>Simbol B</b><div class="lgd"></div></div><div class="lgr" data-p="tag"><b>Tulisan Game Tools</b><div class="lgd"></div></div><div class="lgr" data-p="name"><b>Tulisan Blaze Core</b><div class="lgd"></div></div><button class="lgrs" id="lgReset">Kembalikan ke Otomatis</button></section>
+ <section class="sc2"><h4>Warna Tema</h4><p>Sesuaikan warna aksen aplikasi</p><div class="sw3"><button class="sw" data-a="oren"><i style="background:#e8601c"><svg class="ic s"><use href="#s-ck"/></svg></i>Oren</button><button class="sw" data-a="biru"><i style="background:linear-gradient(135deg,#2f52c4,#4169e1 55%,#6f8df0)"><svg class="ic s"><use href="#s-ck"/></svg></i>Biru</button><button class="sw" data-a="hijau"><i style="background:#25b765"><svg class="ic s"><use href="#s-ck"/></svg></i>Hijau</button><button class="sw sel" data-a="abu"><i style="background:#7f8c9a"><svg class="ic s"><use href="#s-ck"/></svg></i>Abu-abu</button></div></section><section class="sc2" id="lgSec"><h4>Warna Logo</h4><p>Atur warna simbol dan tulisan logo Blaze Core</p><div class="lgpv"><svg class="bc-logo" viewBox="0 0 1468 404" role="img" aria-label="Blaze Core Game Tools"><use href="#bc-logo"/></svg></div><div class="lgr" data-p="sym"><b>Simbol B</b><div class="lgd"></div></div><div class="lgr" data-p="tag"><b>Tulisan Game Tools</b><div class="lgd"></div></div><div class="lgr" data-p="name"><b>Tulisan Blaze Core</b><div class="lgd"></div></div><button class="lgrs" id="lgReset">Kembalikan ke Otomatis</button></section>
  <section class="sc2"><div class="sr"><div><h4>Intro pembuka</h4><p>Putar video intro saat membuka aplikasi</p></div><button class="tg" id="intro" role="switch" aria-checked="false" aria-label="Intro pembuka"></button></div></section>
  <section class="sc2"><h4>Legal &amp; Privasi</h4><p>Ketentuan, kebijakan privasi, dan pilihan iklan</p>
   <button class="lr" data-toast="Tautan belum diisi"><span>Ketentuan Layanan</span><svg class="ic" style="width:18px;height:18px;color:var(--t2)"><use href="#i-chev"/></svg></button>
@@ -1265,7 +1293,7 @@ window.pxPlay=function(i,m){if(GM[i]){GM[i].min=m;gmRender()}};
 window.pxGameImg=function(i,src){if(GM[i]){GM[i].img=src;gmRender()}};
 var gmH='',gmPT=0;
 function gmPollSoft(){var n=Date.now();if(n-gmPT<15000)return;gmPT=n;gmPoll()}
-function gmRender(){$('#libc').textContent=GM.length+' / 10';var h=!GM.length?'<div class="gempty">Belum ada game di Game Space.<br>Tekan <b>Tambah Game</b> untuk memilih dari aplikasi yang terpasang di HP.</div>':GM.map(function(g,i){return '<div class="gi" data-i="'+i+'"><div class="ico">'+(g.img?'<img src="'+g.img+'" alt="" decoding="async">':g.ab)+'</div><div class="nm"><b>'+String(g.n).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</b><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'+fmtT(g.min)+'</span></div><div class="go"><svg class="ic"><use href="#i-chev"/></svg></div></div>'}).join('');if(h!==gmH){gmH=h;$('#games').innerHTML=h}}
+function gmRender(){$('#libc').textContent=GM.length+' / 10';var h=!GM.length?'<div class="gempty">Belum ada game di Game Space.<br>Tekan <b>Tambah Game</b> untuk memilih dari aplikasi yang terpasang di HP.</div>':GM.map(function(g,i){return '<div class="gi'+(g.img?'':' ng')+'" data-i="'+i+'">'+(g.img?'<img class="gl" src="'+g.img+'" alt="" aria-hidden="true" decoding="async">':'')+'<div class="ico">'+(g.img?'<img src="'+g.img+'" alt="" decoding="async">':g.ab)+'</div><div class="nm"><b>'+String(g.n).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</b></div><div class="go"><svg class="ic"><use href="#i-chev"/></svg></div></div>'}).join('');if(h!==gmH){gmH=h;$('#games').innerHTML=h}}
 gmRender();
 $('#addG').onclick=function(){if(window.aselOpen)aselOpen()};
 $('#gcSpace').onclick=function(){if(!GM.length){toast('Tambahkan game dulu');if(window.aselOpen)aselOpen();return}gCur=0;gmPollSoft();gspOpen(0)};
@@ -1438,7 +1466,7 @@ function end(){if(d===null)return;d=null;if(x>=mx*.88){busy=true;put(mx,true);if
 kn.addEventListener('pointerup',end);kn.addEventListener('pointercancel',end)})();
 var gsp=$('#gsp'),gTimer=0,gPing=[];
 var gTab=0,gV={};
-function gspPanel(){var n=gTab,el=$('#gspPh');if(!n){el.style.display='none';return}
+function gspPanel(){var n=gTab,el=$('#gspPh');if(window.GC)GC.solo(!!n);if(!n){el.style.display='none';return}
 var f=function(x,d,u){return x==null?'N/A':x.toFixed(d).replace('.',',')+(u||'')},row=function(k,v){return '<div class="gz-pr"><span>'+k+'</span><b>'+v+'</b></div>'},h='';
 if(n==1)h=row('CPU',f(gV.ghz,2,' GHz'))+row('CPU MAKS',f(gV.maxGhz,2,' GHz'))+row('RAM',gV.ram==null?'N/A':gV.ram+'%')+row('PING',f(gV.ping,1,' ms'));
 else if(n==2)h=row('BATERAI',gV.bat==null?'N/A':gV.bat+'%')+row('SUHU BATERAI',f(gV.temp,1,'\u00b0C'));
@@ -1465,17 +1493,160 @@ $('#gspBat').textContent=v.bat==null?'N/A':v.bat+'%';$('#gspBf').setAttribute('w
 var t=new Date(),h=t.getHours()%12||12,pad=function(x){return x<10?'0'+x:x};
 $('#gspClk').innerHTML=pad(h)+':'+pad(t.getMinutes())+' <em>'+(t.getHours()<12?'AM':'PM')+'</em>';
 var lv=ACT.lv;$('#gspLv').textContent=lv;document.querySelectorAll('#gspLvSeg i').forEach(function(i,j){i.classList.toggle('on',j<lv)});
+if(window.GC&&gsp.classList.contains('open'))GC.sync();   /* game ditambah/dihapus/diperbarui saat Game Space terbuka */
 $('#gspId').textContent=$('#uid')?$('#uid').textContent:'';$('#gspDemo').style.display=demo?'block':'none';gV=v;if(gTab&&gTab!=3)gspPanel()}
-function gspOpen(i){gCur=i;var g=GM[i];$('#gspName').textContent=g.n;$('#gspName2').textContent=g.n;$('#gspPkg').textContent=g.pkgm||g.pk.split(',')[0];
-$('#gspMeta').textContent=(g.min<60?g.min+'m':fmtT(g.min))+' \u00b7 v'+(g.ver||'\u2014');
-$('#gspIco').innerHTML=g.img?'<img src="'+g.img+'" alt="">':g.ab;$('#gspArt').style.backgroundImage=g.img?'url('+g.img+')':'none';
+function gspOpen(i){try{gmPollSoft()}catch(e){}if(i<0||i>=GM.length)i=0;gCur=i;
+GC.open(i);   /* carousel: semua game terdaftar, fokus di game i (nama, paket, aksen, latar ikut) */
 gspTab(0);gspRender();clearInterval(gTimer);gTimer=setInterval(function(){if(!document.hidden)gspRender()},1000);
 if(window.pxCcClose)pxCcClose();gsp.removeAttribute('inert');gsp.classList.add('open');BR.call('orient',{land:true},'')}
-function gspClose(){if(window.pxCcClose)pxCcClose();clearInterval(gTimer);gsp.classList.remove('open');gsp.setAttribute('inert','');BR.call('orient',{land:false},'')}
+function gspClose(){if(window.pxCcClose)pxCcClose();if(window.GC)GC.stop();clearInterval(gTimer);gsp.classList.remove('open');gsp.setAttribute('inert','');BR.call('orient',{land:false},'')}
 document.querySelectorAll('.gz-tab').forEach(function(b,j){b.onclick=function(){if(window.pxCcClose)pxCcClose();gspTab(j)}});
 $('#gspBack').onclick=gspClose;
 window.pxBack=function(){if(window.pxCcIsOpen&&pxCcIsOpen()){pxCcClose();return true}if(window.aselIsOpen&&aselIsOpen()){aselClose();return true}if(gsp.classList.contains('open')&&gsh.classList.contains('open')){closeB(gsh,sc);return true}if(gsp.classList.contains('open')){gspClose();return true}if(gsh.classList.contains('open')){closeB(gsh,sc);return true}if(lgs.classList.contains('open')){closeB(lgs,scl);return true}if(st.classList.contains('open')){closeB(st,sc);return true}if(sh.classList.contains('open')){closeSheet();return true}return false};
-$('#gspSet').onclick=gspSetOpen;
+/* ===== Carousel Game Space (referensi video): semua game terdaftar (GM) jadi kartu yang bisa digeser kiri/kanan, snap ke kartu fokus.
+   Kartu fokus 568x320 @x74; samping skala .8, jarak 24, sejajar tengah; opacity turun bertahap; kartu sebelumnya memudar keluar ke kiri.
+   Hanya transform + opacity yang diubah per frame (GPU); seluruh halaman tidak dirender ulang. Aksen (--gx), latar, nama, dan paket mengikuti game fokus. ===== */
+var GC=(function(){
+var car=$('#gzCar'),els=[],N=0,pos=0,foc=-1,raf=0,drag=null,u=1,sig='',solo=false,sup=0,curBg=null,bgOn=0,bgA=$('#gzBgA'),bgB=$('#gzBgB'),CC={};
+var STEP=592,DEF='#ff3a1d',W=14;
+var T=[[-478,.8,0],[0,1,1],[592,.8,.66],[1070,.8,.5],[1548,.8,.34],[2026,.8,.18]];   /* offset -1..4 : [tx kanvas, skala, opacity] */
+function clamp(i){return Math.max(0,Math.min(N-1,i))}
+function portrait(){return innerHeight>=innerWidth}   /* Game Space diputar 90deg di layar potret: sumbu lokal x = clientY */
+function lx(e){return portrait()?e.clientY:e.clientX}
+function ly(e){return portrait()?-e.clientX:e.clientY}
+function reduced(){try{return rmo()}catch(e){return false}}
+function meta(g){return (g.min<60?g.min+'m':fmtT(g.min))+' \u00b7 v'+(g.ver||'\u2014')}
+function sg(){return GM.map(function(g){return g.pk+'\u0001'+g.n+'\u0001'+(g.img?g.img.length:0)}).join('\u0002')}
+function hex(r,g,b){return '#'+[r,g,b].map(function(v){v=Math.max(0,Math.min(255,Math.round(v)));return (v<16?'0':'')+v.toString(16)}).join('')}
+function hsl2rgb(h,s,l){h/=360;var a=s*Math.min(l,1-l),f=function(n){var k=(n+h*12)%12;return l-a*Math.max(-1,Math.min(k-3,9-k,1))};return [f(0)*255,f(8)*255,f(4)*255]}
+/* warna aksen + latar kecil dari ikon asli game (sekali per ikon, di-cache) */
+function derive(g,cb){
+  var key=g.img||'';
+  if(CC[key]){g._kc=CC[key].c;g._bg=CC[key].b;cb();return}
+  function fin(c,b){CC[key]={c:c,b:b};g._kc=c;g._bg=b;cb()}
+  if(!key){fin(DEF,'');return}
+  var im=new Image();
+  im.onload=function(){try{
+    var c=document.createElement('canvas');c.width=c.height=24;var x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,24,24);
+    var d=x.getImageData(0,0,24,24).data,Wt=[],R=[],G=[],B=[],i,k;for(k=0;k<12;k++){Wt[k]=R[k]=G[k]=B[k]=0}
+    for(i=0;i<d.length;i+=4){if(d[i+3]<200)continue;var r=d[i],gg=d[i+1],b=d[i+2],mx=Math.max(r,gg,b),mn=Math.min(r,gg,b),v=mx/255,s=mx?(mx-mn)/mx:0;if(s<.3||v<.35)continue;
+      var h=mx===r?((gg-b)/(mx-mn)+6)%6:mx===gg?(b-r)/(mx-mn)+2:(r-gg)/(mx-mn)+4;k=Math.floor(h*60/30)%12;var w=s*v;Wt[k]+=w;R[k]+=r*w;G[k]+=gg*w;B[k]+=b*w}
+    var bi=0;for(k=1;k<12;k++)if(Wt[k]>Wt[bi])bi=k;
+    var col=DEF;
+    if(Wt[bi]>0){var rr=R[bi]/Wt[bi],g2=G[bi]/Wt[bi],bb=B[bi]/Wt[bi],mx2=Math.max(rr,g2,bb),mn2=Math.min(rr,g2,bb),hh;
+      hh=mx2===mn2?0:mx2===rr?((g2-bb)/(mx2-mn2)+6)%6*60:mx2===g2?((bb-rr)/(mx2-mn2)+2)*60:((rr-g2)/(mx2-mn2)+4)*60;
+      if(hh>42&&hh<75)hh=30;                                   /* kuning -> oranye: teks putih tetap terbaca, identitas Blaze Core (merah/oranye) terjaga */
+      var L=(hh>=75&&hh<=190)?.40:(hh>190&&hh<265)?.52:.53,rgb=hsl2rgb(hh,.88,L);col=hex(rgb[0],rgb[1],rgb[2])}
+    /* latar: ikon (cover) di kanvas 20x12, dilebarkan CSS = blur halus tanpa filter */
+    var c2=document.createElement('canvas');c2.width=20;c2.height=12;var y=c2.getContext('2d');y.fillStyle='#0b0c0f';y.fillRect(0,0,20,12);y.drawImage(im,0,-4,20,20);y.fillStyle='rgba(8,8,10,.38)';y.fillRect(0,0,20,12);
+    fin(col,c2.toDataURL('image/png'))}catch(e){fin(DEF,'')}};
+  im.onerror=function(){fin(DEF,'')};
+  im.src=key;
+}
+function setBg(url){if(url===curBg)return;curBg=url;var nx=bgOn?bgA:bgB,pv=bgOn?bgB:bgA;nx.style.backgroundImage=url?'url('+url+')':'none';nx.classList.add('on');pv.classList.remove('on');bgOn^=1}
+function applyFocus(first){
+  var g=GM[foc];if(!g)return;gCur=foc;
+  gsp.style.setProperty('--gx',g._kc||DEF);setBg(g._bg||'');
+  var nm=$('#gspName2'),pk=$('#gspPkg'),t=g.n,p=g.pkgm||g.pk.split(',')[0];
+  if(nm.textContent!==t||pk.textContent!==p){nm.textContent=t;pk.textContent=p;
+    if(!first&&!reduced()){var w=nm.parentNode;if(w.animate)try{w.animate([{opacity:0,transform:'translate3d(0,6px,0)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.22,1,.36,1)'})}catch(e){}}}
+  for(var i=0;i<els.length;i++){var s=i!==foc;if(els[i].sd!==s){els[i].sd=s;els[i].k.classList.toggle('sd',s);els[i].k.setAttribute('aria-selected',!s)}}
+}
+function build(){
+  car.textContent='';els=[];N=GM.length;
+  GM.forEach(function(g,i){
+    var k=document.createElement('div');k.className='gz-k';k.dataset.i=i;k.setAttribute('role','option');k.setAttribute('aria-label',g.n);
+    var art=document.createElement('div');art.className='gz-art';if(g.img)art.style.backgroundImage='url("'+g.img+'")';
+    var kv=document.createElement('div'),kd=document.createElement('div');kv.className='gz-kv';kd.className='gz-kd';
+    var st=document.createElement('button');st.className='gz-set';st.setAttribute('aria-label','Pengaturan game');
+    st.innerHTML='<svg viewBox="0 0 24 24" width="55%" height="55%" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>';
+    var gg=document.createElement('div');gg.className='gz-g';
+    var ic=document.createElement('div');ic.className='gz-i';
+    if(g.img){var im=document.createElement('img');im.alt='';im.decoding='async';im.src=g.img;ic.appendChild(im)}else ic.textContent=g.ab||'';
+    var tx=document.createElement('div'),b=document.createElement('b'),sp=document.createElement('span');b.textContent=g.n;sp.textContent=meta(g);tx.appendChild(b);tx.appendChild(sp);gg.appendChild(ic);gg.appendChild(tx);
+    k.appendChild(art);k.appendChild(kv);k.appendChild(kd);k.appendChild(st);k.appendChild(gg);car.appendChild(k);
+    els.push({k:k,kv:kv,kd:kd,st:st,sp:sp,m:sp.textContent,v:true,sd:null});
+    k.style.setProperty('--kc',g._kc||DEF);
+    derive(g,function(){k.style.setProperty('--kc',g._kc||DEF);if(i===foc)applyFocus(true)});
+  });
+}
+function lay(p){
+  pos=p;
+  for(var i=0;i<N;i++){var e=els[i],o=i-p;
+    if(o<-1.02||o>4.02){if(e.v){e.v=false;e.k.style.visibility='hidden'}continue}
+    if(!e.v){e.v=true;e.k.style.visibility=''}
+    var t=o+1,j=Math.min(4,Math.max(0,Math.floor(t))),f=Math.max(0,Math.min(1,t-j)),a=T[j],b=T[j+1],fo=Math.max(0,1-Math.abs(o));
+    e.k.style.transform='translate3d('+((a[0]+(b[0]-a[0])*f)*u).toFixed(2)+'px,0,0) scale('+(a[1]+(b[1]-a[1])*f).toFixed(4)+')';
+    e.k.style.opacity=(a[2]+(b[2]-a[2])*f).toFixed(3);
+    e.kv.style.opacity=(.45+.55*fo).toFixed(3);e.kd.style.opacity=(.38*(1-fo)).toFixed(3);e.st.style.opacity=fo.toFixed(3);
+    var pe=fo>.6?'':'none';if(e.pe!==pe){e.pe=pe;e.st.style.pointerEvents=pe}
+  }
+  if(N){var f2=clamp(Math.round(p));if(f2!==foc){var first=foc<0;foc=f2;applyFocus(first)}}
+}
+function rub(p){var D=.55,c=.55,o;if(p<0){o=-p;return -D*(1-1/(o*c/D+1))}if(p>N-1){o=p-(N-1);return N-1+D*(1-1/(o*c/D+1))}return p}
+function stop(){if(raf){cancelAnimationFrame(raf);raf=0}}
+/* spring kritis (tanpa overshoot): ease-out halus, kecepatan lepas jari diteruskan */
+function go(to,v0){
+  to=clamp(to);stop();
+  if(reduced()||!N){lay(to);return}
+  var c1=pos-to,c2=(v0==null?-.85*W*c1:v0)+W*c1,t0=performance.now();
+  if(Math.abs(c1)<.0004&&!v0){lay(to);return}
+  (function step(now){
+    var s=Math.max(0,(now-t0)/1000),ex=Math.exp(-W*s);
+    if(s>1.3||(s>.05&&Math.abs((c1+c2*s)*ex)<.0006&&Math.abs((c2-W*(c1+c2*s))*ex)<.004)){raf=0;lay(to);return}
+    lay(to+(c1+c2*s)*ex);raf=requestAnimationFrame(step)})(t0);
+}
+function measure(){var w=car.offsetWidth;if(w)u=w/1640}
+function sync(force){
+  var s=sg();
+  if(s!==sig&&!force&&(drag||raf))return;   /* jangan bangun ulang saat jari menggeser / animasi berjalan; dicoba lagi pada tik berikutnya */
+  if(s!==sig||force){var keep=N?clamp(Math.round(pos)):0;sig=s;stop();measure();foc=-1;build();pos=clamp(Math.min(keep,GM.length-1));lay(pos)}
+  for(var i=0;i<els.length;i++){var g=GM[i],m=g?meta(g):'';if(g&&els[i].m!==m){els[i].m=m;els[i].sp.textContent=m}}
+}
+car.addEventListener('pointerdown',function(e){
+  if(solo||!N||(e.pointerType==='mouse'&&e.button!==0)||drag)return;
+  stop();drag={id:e.pointerId,x0:lx(e),y0:ly(e),p0:pos,on:false,s:[[e.timeStamp,lx(e)]]};
+});
+car.addEventListener('pointermove',function(e){
+  var d=drag;if(!d||e.pointerId!==d.id)return;var x=lx(e),dx=x-d.x0;
+  if(!d.on){
+    var adx=Math.abs(dx),ady=Math.abs(ly(e)-d.y0);
+    if(adx<9&&ady<9)return;
+    if(ady>adx*1.2){drag=null;lay(pos);return}   /* geseran vertikal: bukan gesture carousel, lepaskan */
+    d.on=true;d.th=dx>0?9:-9;try{car.setPointerCapture(e.pointerId)}catch(_){}car.classList.add('drg');
+  }
+  var s=d.s;s.push([e.timeStamp,x]);while(s.length>2&&e.timeStamp-s[0][0]>90)s.shift();
+  lay(rub(d.p0-(dx-d.th)/(STEP*u)));
+  e.preventDefault();
+});
+function end(e){
+  var d=drag;if(!d||e.pointerId!==d.id)return;drag=null;
+  if(!d.on)return;
+  car.classList.remove('drg');try{car.releasePointerCapture(e.pointerId)}catch(_){}
+  sup=performance.now()+80;
+  var s=d.s,a=s[0],b=s[s.length-1],dt=Math.max(1,b[0]-a[0]),v=e.type==='pointercancel'?0:-(b[1]-a[1])/dt/(STEP*u)*1000;   /* satuan kartu / detik */
+  var st=clamp(Math.round(d.p0)),tg=Math.round(pos+v*.22);
+  if(tg===st&&Math.abs(v)>1.1)tg=st+(v>0?1:-1);
+  tg=Math.max(st-2,Math.min(st+2,tg));
+  go(tg,v);
+}
+car.addEventListener('pointerup',end);car.addEventListener('pointercancel',end);
+car.addEventListener('lostpointercapture',function(e){if(e.target===car&&drag&&drag.on&&e.pointerId===drag.id)end({pointerId:e.pointerId,type:'pointercancel'})});
+car.addEventListener('click',function(e){
+  if(performance.now()<sup){e.stopPropagation();e.preventDefault();return}
+  var k=e.target.closest&&e.target.closest('.gz-k');if(!k||solo)return;var i=+k.dataset.i,cur=clamp(Math.round(pos));
+  if(i!==cur){go(i);return}
+  if(e.target.closest('.gz-set')){gCur=i;gmOpen(i)}
+},true);
+document.addEventListener('keydown',function(e){if(!gsp.classList.contains('open')||solo||(window.pxCcIsOpen&&pxCcIsOpen()))return;if(e.key==='ArrowRight')go(Math.round(pos)+1);else if(e.key==='ArrowLeft')go(Math.round(pos)-1)});
+window.addEventListener('resize',function(){if(gsp.classList.contains('open')){measure();lay(pos)}});
+return{
+  open:function(i){stop();solo=false;car.classList.remove('solo','back');sync(true);pos=clamp(i);foc=-1;measure();lay(pos);requestAnimationFrame(function(){measure();lay(pos)})},
+  sync:sync,stop:stop,go:go,
+  solo:function(on){if(on===solo)return;solo=on;stop();if(on){car.classList.remove('back');car.classList.add('solo')}else{car.classList.remove('solo');car.classList.add('back');setTimeout(function(){car.classList.remove('back')},320)}},
+  count:function(){return N},index:function(){return foc}
+};
+})();
 /* ===== Pusat Kontrol: tombol 9 titik Game Space membuka panel ini (menggantikan App Selector di sini).
    Fungsi tiap kartu belum dipasang: isi PXCC.h.dns / .monitor (dipanggil dengan true/false) dan PXCC.h.touch / .display (tanpa argumen). ===== */
 (function(){
@@ -1484,8 +1655,9 @@ window.PXCC={h:{}};
 function paint(c){var id=c.dataset.cc;if(c.dataset.tg!=='1')return;var on=!!st[id];c.classList.toggle('on',on);c.setAttribute('aria-pressed',on?'true':'false');var pl=c.querySelector('[data-pl]');if(pl)pl.textContent=on?'HIDUP':'MATI'}
 function tabs(on){document.querySelectorAll('.gz-tab').forEach(function(b,j){b.classList.toggle('on',on?j===3:j===gTab)})}
 window.pxCcIsOpen=function(){return isOpen};
-window.pxCcOpen=function(){if(isOpen)return;isOpen=true;cc.removeAttribute('inert');cc.querySelectorAll('.cc-c').forEach(paint);tabs(true);void cc.offsetWidth;cc.classList.add('open')};
-window.pxCcClose=function(){if(!isOpen)return;isOpen=false;cc.classList.remove('open');cc.setAttribute('inert','');tabs(false)};
+/* Tombol 9 titik hanya memunculkan layer Pusat Kontrol di atas Game Space. Tab header (termasuk ikon pengguna/pengaturan) TIDAK ikut berpindah/menyala. */
+window.pxCcOpen=function(){if(isOpen)return;isOpen=true;cc.removeAttribute('inert');cc.querySelectorAll('.cc-c').forEach(paint);void cc.offsetWidth;cc.classList.add('open')};
+window.pxCcClose=function(){if(!isOpen)return;isOpen=false;cc.classList.remove('open');cc.setAttribute('inert','')};
 cc.querySelectorAll('.cc-c').forEach(function(c){
  function go(){var id=c.dataset.cc,fn=PXCC.h[id];
   if(c.dataset.tg==='1'){st[id]=!st[id];try{localStorage.setItem('px-cc',JSON.stringify(st))}catch(e){}paint(c);if(fn)try{fn(!!st[id])}catch(e){}}
@@ -1540,6 +1712,7 @@ var L='id',R={},D={
 'BELI / PERBARUI':['BUY / RENEW','COMPRAR / RENOVAR'],
 'Layanan Istimewa':['Premium Service','Serviço Premium'],
 'Layanan Pengguna':['User Service','Serviço do Usuário'],
+'Perlu Aktivasi':['Activation Required','Ativação Necessária'],
 'Profil Pengguna':['User Profile','Perfil do Usuário'],
 'Waktu Aktif':['Uptime','Tempo Ativo'],
 'Informasi Sistem':['System Information','Informações do Sistema'],
@@ -1637,7 +1810,7 @@ var L='id',R={},D={
 'Default Sistem':['System Default','Padrão do sistema'],
 'Warna Tema':['Theme Color','Cor do Tema'],'Warna Logo':['Logo Color','Cor do Logo'],'Atur warna simbol dan tulisan logo Blaze Core':['Set the color of the Blaze Core logo symbol and text','Defina a cor do símbolo e do texto do logo Blaze Core'],'Simbol B':['B Symbol','Símbolo B'],'Tulisan Game Tools':['Game Tools Text','Texto Game Tools'],'Tulisan Blaze Core':['Blaze Core Text','Texto Blaze Core'],'Kembalikan ke Otomatis':['Reset to Automatic','Voltar ao automático'],
 'Sesuaikan warna aksen aplikasi':['Customize the app accent color','Personalize a cor de destaque do app'],
-'Oren':['Orange','Laranja'],'Biru Laut':['Ocean Blue','Azul Oceano'],'Hijau':['Green','Verde'],'Abu-abu':['Gray','Cinza'],
+'Oren':['Orange','Laranja'],'Biru':['Blue','Azul'],'Hijau':['Green','Verde'],'Abu-abu':['Gray','Cinza'],
 'Intro pembuka':['Opening intro','Introdução de abertura'],
 'Putar video intro saat membuka aplikasi':['Play an intro video when opening the app','Reproduzir vídeo de introdução ao abrir o app'],
 'Legal & Privasi':['Legal & Privacy','Legal e Privacidade'],
@@ -1746,7 +1919,7 @@ var F=[
 {id:'bd',c:'v',ic:'l-xh',t:'Kustomisasi Bidik Anda',d:'Memudahkan untuk membidik ketika anda menggunakan senjata yang tidak memiliki crosshair'},
 {id:'rg',c:'v',ic:'l-act',t:'Pemantauan ROG',d:'Pemantauan Suhu, jam, GPU, CPU, FPS secara real-time dengan menggunakan style ROG'}];
 q('#lbList').innerHTML=F.map(function(f){var on=!!S.on[f.id],pn=PN[f.id];
-return '<section class="lbc" data-c="'+f.c+'" data-lv="'+(LVM[f.id]||1)+'"><svg class="ic s lbwm"><use href="#'+f.ic+'"/></svg><div class="lbfh"><span class="lbic"><svg class="ic s"><use href="#'+f.ic+'"/></svg></span><div><b>'+f.t+'</b><p>'+f.d+'</p></div><div class="lbfx"><span class="lbkb">'+LKI+'LV '+(LVM[f.id]||1)+'</span>'+(f.id=='bd'?'<button class="lbrs" data-a="bdr" aria-label="Reset"><svg class="ic s"><use href="#l-rs"/></svg></button>':'')+'<button class="tg" role="switch" aria-checked="'+on+'" data-f="'+f.id+'" aria-label="'+f.t+'"></button></div></div>'+(pn?'<div class="lbp'+(on?' open':'')+'"><div><div class="lbpi">'+pn()+'</div></div></div>':'')+'</section>'}).join('');
+return '<section class="lbc" data-c="'+f.c+'" data-lv="'+(LVM[f.id]||1)+'"><svg class="ic s lbwm"><use href="#'+f.ic+'"/></svg><div class="lbfh"><span class="lbic"><svg class="ic s"><use href="#'+f.ic+'"/></svg></span><div><b>'+f.t+'</b><p>'+f.d+'</p></div><div class="lbfx"><span class="lbkb">'+LKI+'Perlu Aktivasi</span>'+(f.id=='bd'?'<button class="lbrs" data-a="bdr" aria-label="Reset"><svg class="ic s"><use href="#l-rs"/></svg></button>':'')+'<button class="tg" role="switch" aria-checked="'+on+'" data-f="'+f.id+'" aria-label="'+f.t+'"></button></div></div>'+(pn?'<div class="lbp'+(on?' open':'')+'"><div><div class="lbpi">'+pn()+'</div></div></div>':'')+'</section>'}).join('');
 function lbLock(){var ch=false;F.forEach(function(f){if(!ACT.ok(LVM[f.id]||1)&&S.on[f.id]){S.on[f.id]=false;ch=true;if(f.id=='rg')BR.call('rg',rgPayload(false),'')}});
 qa('.lbc').forEach(function(c){var lk=!ACT.ok(+c.dataset.lv);c.classList.toggle('lk',lk);var t=c.querySelector('.tg');if(t){t.setAttribute('aria-disabled',lk?'true':'false');if(lk){t.setAttribute('aria-checked','false');var pn=c.querySelector('.lbp');if(pn)pn.classList.remove('open')}}});
 if(ch){save();apply()}}
