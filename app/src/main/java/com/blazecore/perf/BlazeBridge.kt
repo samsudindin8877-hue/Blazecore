@@ -64,6 +64,7 @@ class BlazeBridge(private val ctx: Context) {
     /** Status akses X-Labs (JSON): wireless, shizuku, shizukuRunning, usage, overlay, sdk, open. open = Wireless Debugging ATAU Shizuku tersambung (LV 2). */
     @JavascriptInterface fun xlabsState(): String = XLabsAccess.json(ctx)
     @JavascriptInterface fun playMinutes(pkgs: String): Int = PlayTime.minutes(ctx, pkgs.split(",").map { it.trim() })
+    @JavascriptInterface fun lastPlayed(pkgs: String): String = PlayTime.lastUsed(ctx, pkgs.split(",").map { it.trim() }).toString()
     @JavascriptInterface fun gameInfo(pkgs: String): String = GameInfo.json(ctx, pkgs.split(",").map { it.trim() })
     @JavascriptInterface fun stats(): String = Stats.json(ctx)
     /** App Selector: aplikasi launcher yang terpasang (JSON, tanpa ikon). */

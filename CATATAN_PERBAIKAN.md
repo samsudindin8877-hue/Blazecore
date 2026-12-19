@@ -1,5 +1,30 @@
 # Catatan Perbaikan Blaze Core Game Tools
 
+## Update 26: Beranda (tab Game) mengikuti referensi: Game Corner BLAZE CORE, "Baru Dimainkan", tanpa kartu Energi
+**BELUM dikompilasi dan belum dicoba di HP.** Yang diuji: sintaks semua skrip inline (Node) dan tampilan/perilaku di browser (Chromium headless, native ditiru):
+tanpa game dimainkan (section tersembunyi), 1 game, 2 game (geser samping, ketuk membuka detail game), lebar 360 dan 393, tema oren/biru/hijau, bahasa Indonesia/Inggris.
+Kotlin hanya ditinjau manual: jalankan build GitHub lalu lihat log bila ada galat.
+
+### A. Kartu Game Corner
+- Teks "GAME / CORNER / V1.0" diganti lockup **GAME TOOLS / BLAZE CORE** (gambar 1000734381); logo lama diganti huruf **B** (gambar 1000733823).
+  Keduanya dipakai sebagai topeng alfa (PNG kecil tertanam, 19 KB + 10 KB) yang diisi **gradasi dari --accent**, jadi ikut berubah saat tema diganti.
+- Posisi tetap di slot lama (teks kiri atas, logo kanan); `.gc-top`, tinggi minimum, padding, dan batas kartu tidak diubah. Baris "V1.0" ikut dihapus (slot yang di referensi ditempati badge Premium).
+- Tidak ada badge Premium.
+
+### B. Kartu Energi / Game Space dihapus
+- Aplikasi ini tidak punya kartu Energi (ikon petir / angka / tombol tambah); yang ada hanya baris bawah kartu Game Corner berisi tombol **Game Space** (`.gc-bot`). Baris itu dihapus seluruhnya.
+- Akibatnya Game Space tidak lagi bisa dibuka dari Beranda. Jalurnya sekarang: ketuk game -> geser "Geser untuk Membuka" (mode Game Space) di lembar detail game. Kode pembuka Game Space tidak diubah.
+- Pengait `#gcSpace` dibuat aman (dicek ada/tidak) supaya skrip tidak error. Aturan CSS `.gc-bot/.gc-sp/.gc-spl` dibiarkan (tidak terpakai).
+
+### C. Baru Dimainkan
+- Sumber data nyata: waktu main dari Akses Penggunaan Android (`PlayTime`), game yang ada di Perpustakaan dan waktu mainnya > 0. Diurutkan dari yang terakhir dipakai (terbaru di kiri), maksimal 10.
+- Belum ada yang dimainkan (atau izin Akses Penggunaan belum diberikan) -> section **tidak tampil sama sekali**. Begitu ada, muncul otomatis; diperbarui saat membuka tab Game dan saat kembali ke aplikasi dari game.
+- Kartu: ikon game, nama, "Waktu Bermain: 7j 14m". Bisa digeser ke samping (scroll-snap). Satu kartu = selebar penuh. Ketuk = buka detail game. Geser di area ini tidak memindahkan halaman (pager sudah mengecualikan area yang bisa digulir mendatar).
+- Berkas: `perf/PlayTime.kt` (`lastUsed`), `perf/BlazeBridge.kt` (`@JavascriptInterface lastPlayed(pkgs)`), `assets/index.html`. Terjemahan: "Baru Dimainkan" / Recently Played / Jogados Recentemente, "Waktu Bermain" / Play Time / Tempo de Jogo.
+
+### D. Indikator Skor Lingkungan (Profil)
+- Cincin, angka, segmen aktif, dan watermark memakai `--pl` = **--accent dicampur 30% putih** (mengikuti tema, agak terang). Sebelumnya `--strong`.
+
 ## Update 25: judul dan teks notifikasi pairing Wireless Debugging
 **BELUM dikompilasi dan belum dicoba di HP.** Hanya `adb/WirelessPairingService.kt` yang diubah.
 - Judul notifikasi (`TITLE`, dipakai semua status notifikasi ini): `Kode pairing`.
@@ -522,3 +547,17 @@ Hanya `assets/index.html` (markup `.pr2`, CSS blok "Update 1.0", JS salin ID).
 - Satu elemen `#pxIdent` (position:fixed) di luar `.app`: tidak ikut bergeser/dibuat ulang saat Layer 1/2/3 berganti. Posisi diukur sama di ketiga layer.
 - Kiri: teks "By Bexzone" redup; kanan: ID di kotak kecil berlatar `--accent` tema aktif (Abu/Oren/Biru/Hijau). ID disalin otomatis dari `#uid` (MutationObserver).
 - Jarak dari status bar: `top = --sat + 4px`. Chip header (V1.0 / ID / LV) digeser turun 14px agar tidak bertabrakan. Subjudul lama "By Bradx" disembunyikan supaya tidak dobel.
+
+## Update 19: warna angka indikator Profil diseragamkan + label "Perlu Aktivasi"
+- Penyebab beda warna: angka (GHz, %, RAM, Penyimpanan, ping) memakai `--pl` (= `--strong`, versi terang), sedangkan cincin, segmen, bar, ikon, dan chip memakai `--pi` (aksen 90%). Kini semua memakai satu variabel `--pi` (turunan `--accent` tema Pengaturan), jadi otomatis ikut berubah saat tema diganti. Nilai, perhitungan, ukuran teks, layout, dan animasi tidak diubah. Skor Lingkungan tetap memakai `--pl` seperti sebelumnya.
+- Label kartu terkunci "Perlu LV 2" diganti: ikon gembok di kiri + teks "Perlu Aktivasi" (kamus EN: "Requires Activation", PT: "Requer Ativação"). Ikon dan teks satu warna `--strong` (mengikuti tema), sejajar tengah horizontal dan vertikal. Ukuran 10px/ikon 11px supaya lebar label tetap ~90px dan layout kartu tidak bergeser. Logika penguncian, level, dan aktivasi tidak diubah (toast "butuh LV 2" dan tombol "PENGATURAN PERFORMA · LV 2" di Game Space belum diubah).
+
+## Update 20: header — judul menu sejajar baseline dengan "By Bexzone" + ID
+- Nama menu diganti: Lobi -> Game, X-Lab -> Game Labs (tombol navbar bawah + judul header, lewat `data-t`). Toast "X-Labs terbuka" ikut menjadi "Game Labs terbuka". Struktur navigasi, `data-v`, dan fungsi menu tidak diubah.
+- Judul (Profil / Game / Game Labs) kini satu ukuran: `--hdr-fs` = `calc(63 * 100vw / 1080)` (63 pada kanvas desain 1080 lebar; ~22,75px di layar 390). Untuk mengganti ukuran cukup ubah satu variabel itu di `<style id="px-header">` (mis. `63px` bila yang dimaksud piksel CSS literal).
+- Baseline judul disamakan dengan baseline teks "By Bexzone" dan ID oleh `pxHdrAlign()` (`<script id="px-header-js">`): mengukur baseline nyata lalu mengisi `--hy`; dijalankan saat load, font siap, resize, dan rotasi. `--idw` menyisakan ruang di kanan agar judul tidak menabrak identitas. Warna, font, ikon, dan animasi pergantian judul tidak diubah.
+
+## Update 21 — Slider, ID header, Skor Lingkungan
+- Slider (semua `input[type=range]`, X-Lab horizontal & vertikal): kepala slider satu warna gelap, versi gelap dari warna tema (`--accent`), tanpa warna lain; ukuran/bentuk/border/interaksi seragam. Track aktif tetap `--accent`, track tidak aktif tetap `--track`. Ditekan/digeser: cincin highlight tipis. Otomatis ikut tema.
+- ID di samping "By Bexzone" (header) bisa ditekan untuk menyalin ID (toast "ID disalin"); area sentuh diperluas.
+- Skor Lingkungan: kartu gradasi warna tema aktif, pekat & mencolok; angka skor dan ring indikator lebih terang dari kartu. "Level Lingkungan" + indikator segmen dihapus; ring dan teks diperbesar mengisi ruang kosong (tinggi kartu tetap).

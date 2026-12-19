@@ -30,4 +30,15 @@ object PlayTime {
             usm.queryAndAggregateUsageStats(end - 365L * 86_400_000L, end).mapValues { it.value.totalTimeInForeground }
         } catch (e: Exception) { emptyMap() }
     }
+
+    /** Waktu terakhir (ms epoch) salah satu paket dipakai; 0 bila belum pernah / izin belum ada. Dipakai mengurutkan "Baru Dimainkan". */
+    fun lastUsed(ctx: Context, pkgs: List<String>): Long {
+        if (!hasAccess(ctx)) return 0L
+        return try {
+            val usm = ctx.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
+            val end = System.currentTimeMillis()
+            val map = usm.queryAndAggregateUsageStats(end - 365L * 86_400_000L, end)
+            pkgs.maxOfOrNull { map[it]?.lastTimeUsed ?: 0L } ?: 0L
+        } catch (e: Exception) { 0L }
+    }
 }
