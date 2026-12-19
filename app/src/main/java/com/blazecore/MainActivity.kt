@@ -22,7 +22,13 @@ import androidx.core.view.WindowInsetsCompat
 import com.blazecore.adb.AdbShell
 import com.blazecore.adb.AdbState
 import com.blazecore.adb.ShizukuHelper
+import com.blazecore.adb.WirelessAdb
 import com.blazecore.adb.WirelessDebug
+import com.blazecore.adb.XLabsAccess
+import com.blazecore.adb.AdbTcp
+import com.blazecore.adb.ShellHub
+import com.blazecore.perf.Feature
+import com.blazecore.perf.PerfMonitorService
 import com.blazecore.adb.WirelessPairingService
 import com.blazecore.adb.WirelessState
 import com.blazecore.logo.LogoSplash
@@ -43,17 +49,30 @@ class MainActivity : Activity() {
     private var pendingOpenWireless = false
     private var pageReady = false
 
-    /** Cek ulang status layanan Shizuku tiap 2 dtk selama layar tampil (jaring pengaman selain listener binder). */
+    /**
+     * Tiap 2 dtk selama layar tampil: cek ulang Shizuku, buktikan Wireless Debugging masih hidup, sambung ulang otomatis bila
+     * terputus (hanya bila sudah pernah dipasangkan dan Wireless Debugging masih menyala), hentikan Pemantauan ROG bila akses
+     * X-Labs hilang, lalu beri tahu halaman supaya status X-Labs ikut terbuka / tertutup.
+     */
     private val shizukuPoll = object : Runnable {
         override fun run() {
             if (!resumed) return
             ShizukuHelper.refresh()
-            // Detak ADB (Wireless Debugging atau TCP/IP): bila putus, level dihitung ulang
+            val app = applicationContext
             kotlin.concurrent.thread {
-                if (AdbState.ok && AdbShell.run("echo 1") == null) {
-                    AdbState.set(false)
-                    if (WirelessState.value == "ok") WirelessState.set("idle")
+                XLabsAccess.heartbeat()
+                if (AdbState.ok && !XLabsAccess.wireless() && AdbTcp.shell("echo 1") == null) AdbState.set(false)
+                val ws = WirelessState.value
+                if (!XLabsAccess.wireless() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
+                    ws != "wait" && ws != "pairing" && ws != "connecting" &&
+                    WirelessAdb.wasPaired(app) && WirelessAdb.systemEnabled(app) && WirelessAdb.reconnectOnce(app)) {
+                    PerfMonitorService.shell = ShellHub
+                    AdbState.set(true)
+                    WirelessState.set("ok")
                 }
+                if (!XLabsAccess.unlocked() && PerfMonitorService.running)
+                    runCatching { app.startService(Intent(app, PerfMonitorService::class.java).setAction(PerfMonitorService.ACTION_STOP)) }
+                runOnUiThread { if (::web.isInitialized) web.evaluateJavascript("window.PXACT&&PXACT.sync()", null) }
             }
             if (::web.isInitialized) web.evaluateJavascript("window.PXACT&&PXACT.sync()", null)
             ui.postDelayed(this, 2000)
@@ -124,6 +143,8 @@ class MainActivity : Activity() {
         DisplayCtl.listener = { json -> runOnUiThread { if (::web.isInitialized) web.evaluateJavascript("window.pxDisp&&pxDisp($json)", null) } }
         // Status proses Wireless Debugging (menunggu kode / memasangkan / tersambung / gagal / dibatalkan) -> label di halaman
         WirelessState.listener = { s -> runOnUiThread { if (::web.isInitialized) web.evaluateJavascript("window.pxWl&&pxWl('$s')", null) } }
+        // Hasil fitur X-Labs (Go Phone, Bersihkan Cache, ...) -> toast + toggle halaman
+        Feature.listener = { json -> runOnUiThread { if (::web.isInitialized) web.evaluateJavascript("window.pxFeat&&pxFeat($json)", null) } }
         pendingOpenWireless = intent?.getStringExtra(WirelessPairingService.EXTRA_OPEN) == WirelessPairingService.OPEN_WIRELESS
         ShizukuHelper.register()
         if (Build.VERSION.SDK_INT >= 33) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
@@ -246,6 +267,7 @@ class MainActivity : Activity() {
         ShizukuHelper.listener = null
         DisplayCtl.listener = null
         WirelessState.listener = null
+        Feature.listener = null
         ui.removeCallbacksAndMessages(null)
         splash?.release(); splash = null
         if (::web.isInitialized) {

@@ -1,5 +1,35 @@
 # Catatan Perbaikan Blaze Core Game Tools
 
+## Update 25: judul dan teks notifikasi pairing Wireless Debugging
+**BELUM dikompilasi dan belum dicoba di HP.** Hanya `adb/WirelessPairingService.kt` yang diubah.
+- Judul notifikasi (`TITLE`, dipakai semua status notifikasi ini): `Kode pairing`.
+- Teks (`MSG_WAIT`): `Ketik kode dari "Pair device with pairing code".`
+- Tampilan diperluas: paragraf panjang lama (menyebut "Pasangkan perangkat dengan kode pairing") dihapus supaya tidak bertentangan dengan teks baru. Sekarang berisi teks baru + status (`hint`); bila ada galat, galatnya tampil di atasnya.
+- Label kolom ketik ("Kode pairing 6 digit") dan tombol tidak diubah.
+
+## Update 24: identitas halaman Profil memakai data nyata (tidak ada lagi nilai statis)
+**BELUM dikompilasi dan belum dicoba di HP** (tidak ada Android SDK / perangkat di lingkungan pengerjaan). Yang diuji: sintaks semua script inline (Node)
+dan blok identitas di `index.html` dengan DOM tiruan (native normal, data native rusak, tanpa native, stabil antar-buka, beda antar-instalasi).
+Kotlin hanya ditinjau manual: jalankan build GitHub lalu lihat log bila ada galat.
+
+### A. Sumber data tiap informasi
+- **ID Pengguna** (`#pfUser`, `#uid`, chip header `#hid`, `#gspId` di Game Space): 8 heks acak (`SecureRandom`), dibuat SEKALI saat pertama dibuka lalu disimpan permanen. Aplikasi belum punya sistem login, jadi ID ini dibuat per profil pengguna di HP itu.
+- **ID instalasi** (`#pfCode`, 16 heks acak, dibuat sekali per pemasangan dan disimpan permanen; `#pfId` "ID : nnn" = 3 digit yang diturunkan tetap dari kode itu). Yang benar-benar unik adalah kode 16 heks; angka 3 digit hanya ringkasannya.
+- **PID** (`#mcPid`): `Process.myPid()` dibaca langsung setiap halaman dibuka, TIDAK disimpan. Berubah bila proses aplikasi dibuat ulang.
+- **UID** (`#mcUid`): `Process.myUid()` dari sistem Android, TIDAK disimpan. Tetap selama aplikasi terpasang di pengguna Android yang sama.
+- Teks `VER` tidak disentuh.
+
+### B. Berkas
+- `perf/Identity.kt` (baru): membuat/memuat/menyimpan ID (SharedPreferences `blaze_identity`, `commit()` sinkron; bila gagal menyimpan dicoba lagi pada panggilan berikutnya) dan membaca PID/UID.
+- `perf/BlazeBridge.kt`: `@JavascriptInterface identity()` mengembalikan `{user,id,code,pid,uid}`.
+- `assets/index.html`: nilai statis (`e0f42a93`, `ID : 182`, `96dede9bf729094f`, `13513`, `2000`) dihapus dari markup; blok JS lama yang menurunkan ID dari hash `#uid` diganti `pxProfFill()` yang membaca `BlazeCore.identity()`. Posisi, kelas, dan gaya semua elemen tidak berubah (hanya `id` baru `mcPid` / `mcUid` pada kapsul PID dan UID). `window.PXP` dihapus (tidak dipakai di tempat lain).
+- Dibuka di browser tanpa APK: ID acak dibuat sekali dan disimpan di `localStorage` (`px_ident`), PID/UID tampil `N/A`.
+
+### C. Yang perlu diketahui
+- Identitas berbeda di HP berbeda karena dibuat acak di HP itu sendiri. `allowBackup="false"` di `AndroidManifest.xml` mencegah berkasnya ikut terbawa lewat pencadangan / pemulihan / transfer HP; jangan diubah menjadi true tanpa mengecualikan `blaze_identity.xml`.
+- Uninstall lalu pasang ulang, atau "Hapus data", membuat ID baru (itu pemasangan baru).
+- ID Pengguna 8 heks (format tampilan dipertahankan) = 32 bit. Tanpa server, keunikan global tidak bisa dijamin; di ribuan pengguna tabrakan sangat jarang, tetapi mulai mungkin di puluhan ribu. Kode instalasi 16 heks (64 bit) praktis tidak bertabrakan.
+
 ## Update 23: ikon aplikasi baru, animasi pembuka video di layar hitam, versi Layanan Pengguna 1.0.0(10)
 **BELUM dikompilasi dan belum dicoba di HP** (tidak ada Android SDK / perangkat di lingkungan pengerjaan). Yang diuji: semua XML resource (parse),
 video hasil olahan (frame didekode ulang dan diperiksa), pratinjau ikon dengan topeng bulat dan kotak membulat. Kotlin hanya ditinjau manual:
@@ -447,3 +477,38 @@ Hanya `assets/index.html` (markup `.pr2`, CSS blok "Update 1.0", JS salin ID).
 - **Data kartu kiri**: aplikasi belum punya sumber data akun, jadi nilainya diturunkan stabil dari ID (`pxProfFill()` di JS). Untuk data asli, isi `window.PXP = {user, id, code}` sebelum halaman dimuat.
 - **Tema**: gradient, border, ikon, dan teks kedua kartu memakai `--accent/--strong/--on` (diuji Abu, Oren, Biru, Hijau).
 - Responsif diuji 320, 360, 411 px: tinggi kedua kartu sama, tanpa teks terpotong atau scroll horizontal. Kotlin dan fitur lain tidak diubah.
+
+## Update 16: Card Kecepatan CPU utuh + X-Labs tanpa LV (akses = Wireless Debugging + Shizuku)
+
+### A. Card Kecepatan CPU (Game Space)
+- **Penyebab**: kartu punya lebar tetap `175*--p` (inline style) sementara judul `KECEPATAN CPU` memakai `white-space:nowrap`, dan `.gz-c` memakai `clip-path`. Judul lebih lebar dari isi kartu, jadi bagian kanannya terpotong oleh clip-path.
+- **Perbaikan** (hanya `.gz-sd`): lebar tetap inline dihapus; `width:max-content; min-width:205*--p; max-width:260*--p`. Kartu kini melebar sesuai isi (juga untuk terjemahan yang lebih panjang) dan tetap menempel di kanan karena `.gz-cards` berjangkar `right`. Tinggi, warna, radius/potongan sudut, gauge, dan kartu Ping/Suhu tidak diubah.
+- Diukur di Chromium pada 640x360, 800x360, 915x412, 1280x560: seluruh kartu di dalam layar, tidak bertabrakan dengan kartu lain.
+
+### B. Sistem LV dihapus
+- `ACT.lv/NAME/ok(n)`, `LVM`, `data-lv`, lencana "Perlu Aktivasi", toast "Terkunci - butuh LV n", tombol "PENGATURAN PERFORMA - LV 2", `BlazeCore.level()` dihapus.
+- Chip header "LV.n Lanjutan" -> "X-LABS Aktif/Sebagian/Siaga". Kartu Skor Lingkungan: "Akses X-Labs n / 2". Indikator Game Space: "X-LABS n/2".
+- **Syarat akses baru** (`adb/XLabsAccess.kt`): X-Labs terbuka hanya bila Wireless Debugging tersambung DAN Shizuku berjalan + izin diberikan. Izin Android lain (Tampil di atas aplikasi lain, Akses Penggunaan) dilaporkan terpisah dan tidak dianggap otomatis ada.
+- Selama belum lengkap: banner status (Shizuku / Wireless Debugging) di atas daftar, kartu redup, toggle nonaktif. Native juga menolak perintah fitur bila akses belum lengkap (bukan hanya UI).
+
+### C. Status koneksi otomatis
+- Tiap 2 dtk (layar tampil): cek Shizuku, detak `echo` ke Wireless Debugging (soket mati diam-diam ikut terdeteksi), halaman diberi tahu (`PXACT.sync()`).
+- Sambung ulang otomatis Wireless Debugging bila sebelumnya pernah dipasangkan dan opsinya masih menyala (tanpa kode baru, jeda 10 dtk).
+- Koneksi putus: X-Labs menutup, Pemantauan ROG berhenti, toast status. Tersambung lagi: X-Labs terbuka dan Pemantauan ROG yang tadi menyala dilanjutkan.
+
+### D. Go Phone (`perf/GoPhone.kt`) - sekarang benar-benar menjalankan perintah
+- Freezer scheduler (`settings global cached_apps_freezer`, Android 11+), Max Cached (`device_config activity_manager max_cached_processes=128`, Android 12+), Memory Compaction (`use_compaction`, Android 11+), Imperceptible Kill (`proactive_kills_enabled`, Android 12+).
+- Nilai asli disimpan dulu, tiap nilai dibaca ulang untuk dibuktikan, dimatikan = nilai asli dikembalikan. Hasil per opsi (aktif / tidak didukung / gagal) tampil sebagai pesan; bila gagal total toggle kembali mati.
+- Catatan: ROM tertentu bisa mengabaikan flag ini; yang dibuktikan adalah nilainya tersimpan di sistem.
+
+### E. Pemantauan ROG
+- CPU: `/proc/stat` diblokir Android 8+ untuk aplikasi biasa; kini dibaca lewat shell Shizuku/ADB (angka asli, bukan perkiraan frekuensi). Tanpa shell tetap pakai rasio frekuensi.
+- Semua pembacaan sampel dipindah dari thread utama ke thread latar (shell tidak lagi bisa membekukan overlay).
+- Layanan monitor berhenti sendiri bila akses terputus >= 3 tik; layanan yang dihidupkan ulang sistem memakai akses yang masih tersambung. FPS tetap N/A bila tidak terbaca.
+
+### F. Bersihkan Cache
+- Kini nyata: `pm trim-caches` lewat shell; jumlah MB dibebaskan ditampilkan bila terbaca.
+
+### G. Batas yang jujur
+- Patch Sensitivitas, Akselerator Sentuh, Pelempar Permukaan, ANGLE Rendering belum punya implementasi native di build ini. Sebelumnya toggle-nya "menyala" tanpa efek; kini muncul pesan "belum tersedia" dan toggle kembali mati. DPI Smart Custom dan Kustomisasi Bidik tidak diubah.
+- Kode Kotlin ditulis tanpa kompilator di lingkungan ini (belum diuji build/HP). Build lewat GitHub Actions dan uji di perangkat.

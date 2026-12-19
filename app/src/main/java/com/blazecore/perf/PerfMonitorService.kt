@@ -16,10 +16,13 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.app.NotificationCompat
 import com.blazecore.R   // <- ganti dengan package R aplikasimu
+import com.blazecore.adb.ShellHub
+import com.blazecore.adb.XLabsAccess
 import org.json.JSONObject
 import java.text.SimpleDateFormat
 import java.util.*
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
 
 class PerfMonitorService : Service() {
     companion object {
@@ -28,13 +31,18 @@ class PerfMonitorService : Service() {
         private const val CH = "px_perf"; private const val NID = 71
         /** Isi untuk mengaktifkan FPS: PerfMonitorService.shell = RootShell() / implementasi Shizuku */
         @Volatile var shell: ShellRunner? = null
+        /** true selama layanan monitor hidup (dipakai MainActivity untuk menghentikannya saat akses X-Labs putus). */
+        @Volatile var running = false
     }
 
     private lateinit var wm: WindowManager
     private lateinit var cfg: PerfConfig
     private lateinit var reader: PerfReader
     private val h = Handler(Looper.getMainLooper())
-    private val io = Executors.newSingleThreadExecutor()
+    private val io = Executors.newSingleThreadExecutor()          // FPS (3 perintah shell, boleh lambat)
+    private val sample = Executors.newSingleThreadExecutor()      // CPU/RAM/suhu/baterai: tidak pernah di thread utama
+    private val sampling = AtomicBoolean(false)
+    private var lost = 0; private var beat = 0                     // hanya disentuh thread [sample]
     private val vals = HashMap<String, TextView>()
     private var bar: LinearLayout? = null
     private var params: WindowManager.LayoutParams? = null
@@ -48,7 +56,9 @@ class PerfMonitorService : Service() {
         super.onCreate()
         wm = getSystemService(WINDOW_SERVICE) as WindowManager
         cfg = PerfConfig.load(this)
-        reader = PerfReader(this) { shell }
+        // Bila layanan dihidupkan ulang sistem tanpa Activity, [shell] kosong: ambil langsung dari akses yang masih tersambung.
+        reader = PerfReader(this) { shell ?: if (ShellHub.available()) ShellHub else null }
+        running = true
     }
 
     override fun onBind(i: Intent?): IBinder? = null
@@ -91,7 +101,7 @@ class PerfMonitorService : Service() {
         stopForeground(STOP_FOREGROUND_REMOVE); stopSelf()
     }
 
-    override fun onDestroy() { h.removeCallbacks(tick); detach(); io.shutdownNow(); super.onDestroy() }
+    override fun onDestroy() { running = false; h.removeCallbacks(tick); detach(); io.shutdownNow(); sample.shutdownNow(); super.onDestroy() }
 
     private fun detach() { bar?.let { runCatching { wm.removeView(it) } }; bar = null }
 
@@ -181,13 +191,37 @@ class PerfMonitorService : Service() {
 
     private fun update() {
         if (!visible || bar == null) return
-        val bi = reader.batteryIntent()
-        if (cfg.cpu) setNum("cpu", reader.cpu(), "%")
-        if (cfg.ram) setNum("ram", reader.ram(), "%")
-        if (cfg.battery) setNum("bat", reader.battery(bi), "%")
-        if (cfg.temp) setNum("tmp", reader.tempC(bi), "°C")
-        if (cfg.fps) { io.execute { reader.pollFps() }; setNum("fps", reader.fps, "") }
-        if (cfg.time) vals["time"]?.text =
-            SimpleDateFormat(if (cfg.refreshMs >= 2000) "HH:mm" else "HH:mm:ss", Locale.getDefault()).format(Date())
+        if (!sampling.compareAndSet(false, true)) return           // sampel sebelumnya belum selesai: lewati, jangan menumpuk
+        if (cfg.fps) io.execute { reader.pollFps() }
+        sample.execute {
+            try {
+                if (++beat % 5 == 0) XLabsAccess.heartbeat()       // buktikan Wireless Debugging masih hidup
+                if (!XLabsAccess.unlocked()) {
+                    if (++lost >= 3) {                              // Shizuku / Wireless Debugging putus: monitor berhenti, bukan menampilkan angka palsu
+                        h.post {
+                            android.widget.Toast.makeText(applicationContext, "Koneksi Shizuku / Wireless Debugging terputus \u00b7 Pemantauan ROG dihentikan", android.widget.Toast.LENGTH_LONG).show()
+                            shutdown()
+                        }
+                        return@execute
+                    }
+                } else lost = 0
+                val bi = reader.batteryIntent()
+                val cpu = if (cfg.cpu) reader.cpu() else null
+                val ram = if (cfg.ram) reader.ram() else null
+                val bat = if (cfg.battery) reader.battery(bi) else null
+                val tmp = if (cfg.temp) reader.tempC(bi) else null
+                h.post {
+                    if (!visible || bar == null) return@post
+                    if (cfg.cpu) setNum("cpu", cpu, "%")
+                    if (cfg.ram) setNum("ram", ram, "%")
+                    if (cfg.battery) setNum("bat", bat, "%")
+                    if (cfg.temp) setNum("tmp", tmp, "\u00b0C")
+                    if (cfg.fps) setNum("fps", reader.fps, "")
+                    if (cfg.time) vals["time"]?.text =
+                        SimpleDateFormat(if (cfg.refreshMs >= 2000) "HH:mm" else "HH:mm:ss", Locale.getDefault()).format(Date())
+                }
+            } catch (e: Throwable) {
+            } finally { sampling.set(false) }
+        }
     }
 }

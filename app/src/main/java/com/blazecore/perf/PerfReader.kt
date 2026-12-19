@@ -44,17 +44,25 @@ class PerfReader(private val ctx: Context, private val shellOf: () -> ShellRunne
         return if (t == Int.MIN_VALUE || t <= 0) null else (t / 10f).roundToInt()
     }
 
-    // ---- CPU: /proc/stat (Android 7-), jika diblokir pakai rasio frekuensi; jika tak terbaca -> null (N/A) ----
+    // ---- CPU: /proc/stat (langsung bila boleh; Android 8+ memblokirnya untuk aplikasi biasa -> baca lewat shell Shizuku/ADB);
+    //      tanpa keduanya pakai rasio frekuensi; jika tak terbaca -> null (N/A). Memblokir saat lewat shell: panggil dari thread latar. ----
     fun cpu(): Int? {
-        if (procStatOk) try {
-            val p = File("/proc/stat").bufferedReader().use { it.readLine() }.trim().split(Regex("\\s+")).drop(1).map { it.toLong() }
+        val line = procStatLine() ?: return cpuByFreq()
+        return try {
+            val p = line.trim().split(Regex("\\s+")).drop(1).map { it.toLong() }
+            if (p.size < 5) return cpuByFreq()
             val total = p.take(8).sum(); val idle = p[3] + p[4]
             val dT = total - prevTotal; val dI = idle - prevIdle
             val first = prevTotal == 0L
             prevTotal = total; prevIdle = idle
-            return if (first || dT <= 0) null else ((dT - dI) * 100 / dT).toInt().coerceIn(0, 100)
+            if (first || dT <= 0) null else ((dT - dI) * 100 / dT).toInt().coerceIn(0, 100)
+        } catch (e: Exception) { cpuByFreq() }
+    }
+    private fun procStatLine(): String? {
+        if (procStatOk) try {
+            return File("/proc/stat").bufferedReader().use { it.readLine() }
         } catch (e: Exception) { procStatOk = false }
-        return cpuByFreq()
+        return shellOf()?.run("head -n 1 /proc/stat")?.lineSequence()?.firstOrNull { it.startsWith("cpu") }
     }
     private fun cpuByFreq(): Int? {
         var cur = 0L; var max = 0L

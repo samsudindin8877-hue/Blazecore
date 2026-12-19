@@ -73,4 +73,33 @@ object WirelessAdb {
             else m.openStream("shell:$cmd").use { it.openInputStream().bufferedReader().readText() }
         } catch (e: Throwable) { discard(m); null }
     }
+
+    // ---- Sambung ulang otomatis (tanpa kode baru) ----
+    private const val PREF = "wadb"
+    @Volatile private var reconnecting = false
+    @Volatile private var lastTry = 0L
+
+    /** Tandai bahwa pairing + koneksi pernah berhasil (kunci sudah dikenali Android), jadi sambung ulang otomatis masuk akal. */
+    fun markPaired(ctx: Context) { ctx.applicationContext.getSharedPreferences(PREF, 0).edit().putBoolean("paired", true).apply() }
+    fun wasPaired(ctx: Context): Boolean = ctx.applicationContext.getSharedPreferences(PREF, 0).getBoolean("paired", false)
+
+    /** Wireless Debugging sedang dinyalakan di Opsi Developer (Android 11+). */
+    fun systemEnabled(ctx: Context): Boolean = try {
+        android.provider.Settings.Global.getInt(ctx.contentResolver, "adb_wifi_enabled", 0) == 1
+    } catch (e: Throwable) { false }
+
+    /**
+     * Satu percobaan sambung ulang ke layanan Wireless Debugging yang sudah dipasangkan (mDNS). Memblokir: thread latar.
+     * Dibatasi satu percobaan berjalan dan jeda 10 dtk antar percobaan. @return true bila tersambung.
+     */
+    fun reconnectOnce(ctx: Context): Boolean {
+        if (isConnected() || reconnecting) return isConnected()
+        if (android.os.SystemClock.elapsedRealtime() - lastTry < 10_000L) return false
+        reconnecting = true; lastTry = android.os.SystemClock.elapsedRealtime()
+        return try {
+            val m = try { PxAdbManager.get(ctx) } catch (e: Throwable) { return false }
+            val ok = try { m.autoConnect(ctx.applicationContext, 4_000) } catch (e: Throwable) { false }
+            if (ok && verify(m)) { attach(m); true } else { false }
+        } finally { reconnecting = false }
+    }
 }

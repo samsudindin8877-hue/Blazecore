@@ -17,6 +17,7 @@ import com.blazecore.adb.ShizukuHelper
 import com.blazecore.adb.WirelessAdb
 import com.blazecore.adb.WirelessDebug
 import com.blazecore.adb.WirelessState
+import com.blazecore.adb.XLabsAccess
 import com.blazecore.MainActivity
 import com.blazecore.logo.LogoStyle
 import org.json.JSONObject
@@ -43,11 +44,14 @@ class BlazeBridge(private val ctx: Context) {
     private val ui = Handler(Looper.getMainLooper())
     private fun toast(s: String) = ui.post { Toast.makeText(ctx, s, Toast.LENGTH_SHORT).show() }
 
+    /** Halaman Profil: {user,id,code,pid,uid}. ID tersimpan permanen (acak per pemasangan); pid/uid dibaca langsung dari Android. */
+    @JavascriptInterface fun identity(): String = Identity.json(ctx)
+
     @JavascriptInterface fun adbStatus(): String = if (AdbState.ok) "ok" else "limited"
     /** Status proses Wireless Debugging: idle, wait, pairing, connecting, ok, fail, cancel. */
     @JavascriptInterface fun wlState(): String = WirelessState.value
-    /** 3 = ADB TCP/IP tersambung, 2 = Shizuku aktif, 1 = tidak ada. */
-    @JavascriptInterface fun level(): Int = if (AdbState.ok) 3 else if (ShizukuHelper.granted()) 2 else 1
+    /** Status akses X-Labs (JSON): wireless, shizuku, shizukuRunning, usage, overlay, sdk, open. open = Wireless Debugging DAN Shizuku tersambung. */
+    @JavascriptInterface fun xlabsState(): String = XLabsAccess.json(ctx)
     @JavascriptInterface fun playMinutes(pkgs: String): Int = PlayTime.minutes(ctx, pkgs.split(",").map { it.trim() })
     @JavascriptInterface fun gameInfo(pkgs: String): String = GameInfo.json(ctx, pkgs.split(",").map { it.trim() })
     @JavascriptInterface fun stats(): String = Stats.json(ctx)
@@ -66,7 +70,7 @@ class BlazeBridge(private val ctx: Context) {
         val j = runCatching { JSONObject(json) }.getOrDefault(JSONObject())
         DisplayCtl.apply(ctx, j.optInt("w", 0), j.optInt("h", 0), j.optInt("dpi", 0), j.optBoolean("reset"))
     }
-    /** Izin nyata untuk aktivasi LV3: Akses Penggunaan + Tampil di atas aplikasi lain. */
+    /** Izin Android nyata: Akses Penggunaan + Tampil di atas aplikasi lain (tidak otomatis diberikan oleh Shizuku). */
     @JavascriptInterface fun perms(): String = JSONObject()
         .put("usage", PlayTime.hasAccess(ctx))
         .put("overlay", Settings.canDrawOverlays(ctx)).toString()
@@ -74,7 +78,15 @@ class BlazeBridge(private val ctx: Context) {
     @JavascriptInterface
     fun apply(id: String, json: String) {
         val j = runCatching { JSONObject(json) }.getOrDefault(JSONObject())
+        // Fitur X-Labs hanya jalan bila Wireless Debugging + Shizuku tersambung (mematikan fitur selalu boleh)
+        if (id in XLABS && on(j) && !XLabsAccess.unlocked()) {
+            Feature.report(id, false, "Hubungkan Shizuku dan Wireless Debugging dulu untuk memakai fitur ini"); return
+        }
         when (id) {
+            "gp" -> GoPhone.apply(ctx, on(j), j.optJSONObject("cfg"))
+            "cc" -> if (on(j)) CacheCleaner.run()
+            // Belum punya implementasi native di build ini: jujur ke pengguna, jangan pura-pura aktif
+            "sens", "acc", "sf", "an" -> if (on(j)) Feature.report(id, false, "Fitur ini belum tersedia di versi aplikasi ini")
             "rg" -> monitor(j)
             "tcp_connect" -> thread {
                 val port = j.optInt("port", 5555)
@@ -103,12 +115,15 @@ class BlazeBridge(private val ctx: Context) {
         }
     }
 
+    private val XLABS = setOf("gp", "cc", "sens", "acc", "sf", "an", "rg", "dpi")
+    private fun on(j: JSONObject) = j.optBoolean("on", false)
+
     private fun monitor(j: JSONObject) {
         if (!j.optBoolean("on")) {
-            ctx.startService(Intent(ctx, PerfMonitorService::class.java).setAction(PerfMonitorService.ACTION_STOP)); return
+            if (PerfMonitorService.running) ctx.startService(Intent(ctx, PerfMonitorService::class.java).setAction(PerfMonitorService.ACTION_STOP)); return
         }
         if (!Settings.canDrawOverlays(ctx)) {
-            toast("Izinkan \"Tampil di atas aplikasi lain\" lalu nyalakan lagi")
+            Feature.report("rg", false, "Izinkan \"Tampil di atas aplikasi lain\" lalu nyalakan Pemantauan ROG lagi")
             ctx.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${ctx.packageName}"))
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return
         }

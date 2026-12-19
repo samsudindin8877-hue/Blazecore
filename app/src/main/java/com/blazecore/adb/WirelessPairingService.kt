@@ -48,8 +48,8 @@ class WirelessPairingService : Service() {
         const val OPEN_WIRELESS = "wireless"
 
         const val CHANNEL = "blaze_wireless_debugging"
-        const val TITLE = "Blaze Core \u2014 Wireless Debugging"
-        const val MSG_WAIT = "Masukkan kode pairing untuk menghubungkan perangkat dengan Blaze Core."
+        const val TITLE = "Kode pairing"
+        const val MSG_WAIT = "Ketik kode dari \"Pair device with pairing code\"."
 
         private const val NID = 7201
         private const val KEY_CODE = "pairing_code"
@@ -231,6 +231,7 @@ class WirelessPairingService : Service() {
 
     private fun onConnected(m: PxAdbManager) {
         WirelessAdb.attach(m)
+        WirelessAdb.markPaired(applicationContext)         // kunci dikenali Android: berikutnya bisa tersambung ulang otomatis
         PerfMonitorService.shell = ShellHub              // FPS & perintah sistem kini bisa jalan lewat ADB
         AdbState.set(true)                               // status akses: Penuh (LV3) + halaman web diberi tahu
         finish("ok", "Connected \u00b7 Perangkat tersambung ke Blaze Core lewat Wireless Debugging.")
@@ -338,9 +339,8 @@ class WirelessPairingService : Service() {
     /** Menunggu kode: isi notifikasi + kolom ketik 6 digit (RemoteInput). */
     private fun waiting(alert: Boolean): Notification {
         val first = lastError ?: MSG_WAIT
-        val big = first + "\n\n" +
-            "Buka Wireless debugging \u203a Pasangkan perangkat dengan kode pairing, lalu ketik 6 digit kodenya di sini dan ketuk Pasangkan. " +
-            "Biarkan layar kode pairing tetap terbuka.\n" + hint
+        // Teks utama selalu "Ketik kode dari ..."; bila ada galat, galatnya ditaruh di atasnya.
+        val big = (lastError?.let { it + "\n\n" } ?: "") + MSG_WAIT + "\n" + hint
         val input = RemoteInput.Builder(KEY_CODE).setLabel("Kode pairing 6 digit").build()
         val enter = NotificationCompat.Action.Builder(0, "Masukkan kode", svc(3, ACTION_CODE, mutable = true))
             .addRemoteInput(input).setAllowGeneratedReplies(false).build()

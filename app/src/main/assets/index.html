@@ -413,7 +413,7 @@ button.chip{border:0;font-family:inherit;cursor:pointer}
 .gz-sp{position:absolute;left:calc(22*var(--p));right:calc(22*var(--p));bottom:calc(16*var(--p));width:calc(100% - 44*var(--p));height:calc(24*var(--p));overflow:visible}
 .gz-tb{position:absolute;left:calc(22*var(--p));right:calc(22*var(--p));bottom:calc(24*var(--p));height:calc(8*var(--p));background:linear-gradient(90deg,#3fbf4a,#d6c82a,#e0402a)}
 .gz-tb i{position:absolute;top:calc(-14*var(--p));left:0;margin-left:calc(-6*var(--p));border:calc(6*var(--p)) solid transparent;border-top-color:#fff;border-bottom:0;transition:left .4s}
-.gz-sd{height:calc(158*var(--p))}
+.gz-sd{height:calc(158*var(--p));width:max-content;min-width:calc(205*var(--p));max-width:calc(260*var(--p))}
 .gz-gg{position:absolute;left:50%;top:calc(46*var(--p));width:calc(104*var(--p));height:calc(104*var(--p));transform:translateX(-50%)}
 .gz-gv{position:absolute;left:50%;top:calc(80*var(--p));transform:translateX(-50%);text-align:center}
 .gz-gv b{display:block;margin:0;font-size:calc(26*var(--p));justify-content:center}.gz-gv small{font-size:calc(16*var(--p));letter-spacing:.1em;color:#9b9b9b}
@@ -734,6 +734,7 @@ html :is(input,textarea,[contenteditable="true"],#uid,#gspId,.sel-ok,#uid *,#gsp
 .lbfh{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center}
 .lbfx{justify-self:end;margin-left:0}
 .lbfx .tg{flex:none}
+.lbgate{margin:0 0 12px;padding:12px 14px;border-radius:16px;background:var(--in);border:1px solid var(--stroke);font-size:13px;color:var(--t2);display:flex;flex-direction:column;gap:8px}.lbgate[hidden]{display:none}.lbgate b{color:var(--t1);font-weight:700}.lbgate .gp{display:flex;gap:8px;flex-wrap:wrap}.lbgate .gp span{padding:4px 10px;border-radius:50px;background:rgba(255,255,255,.08);font-size:11px;font-weight:700;letter-spacing:.04em}.lbgate .gp span.on{background:var(--accent);color:var(--on)}
 .lbkb{display:none;align-items:center;gap:5px;white-space:nowrap;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--t2);padding:4px 8px;border-radius:50px;background:rgba(255,255,255,.08)}
 .lbc.lk .lbkb{display:inline-flex}.lbc.lk{filter:saturate(.35);opacity:.7}.lbc.lk .tg{pointer-events:none}
 .lbpi{padding-top:16px}
@@ -1032,8 +1033,8 @@ html.pxrm .cc.pxo:not(.open) .cc-p,html.pxrm .gz-ph.pxsw,html.pxrm .gz-ph.pxso{a
   <div class="ht"><h1 id="title">Profil</h1><small id="sub" class="sb">By Bradx</small></div>
   <div class="hp">
     <span class="vchip hv on" data-p="0">V1.0</span>
-    <button class="vchip hv tap" data-p="1" aria-label="Salin ID"><i class="bd">ID</i><b id="hid">e0f42a93</b></button>
-    <button class="vchip hv tap" data-p="2" tabindex="-1" aria-label="Level lingkungan"><i class="bd"><svg class="ic"><use href="#i-shield"/></svg>LV.<em id="hlv">2</em></i><b id="hlvn">Lanjutan</b></button>
+    <button class="vchip hv tap" data-p="1" aria-label="Salin ID"><i class="bd">ID</i><b id="hid"></b></button>
+    <button class="vchip hv tap" data-p="2" tabindex="-1" aria-label="Akses X-Labs"><i class="bd"><svg class="ic"><use href="#i-shield"/></svg>X-LABS</i><b id="hlvn">Siaga</b></button>
   </div>
   <button class="vchip sq" id="gear" aria-label="Pengaturan"><svg class="ic"><use href="#i-settings"/></svg></button>
 </header>
@@ -1042,18 +1043,18 @@ html.pxrm .cc.pxo:not(.open) .cc-p,html.pxrm .gz-ph.pxsw,html.pxrm .gz-ph.pxso{a
 <main class="view" id="v-profile">
   <section class="card env" id="envc">
     <div class="envring"><svg viewBox="0 0 100 100"><circle class="t" cx="50" cy="50" r="42"/><circle class="p" id="envp" cx="50" cy="50" r="42" stroke-dasharray="148 264"/></svg><b id="envn">56</b></div>
-    <div class="envtx"><b>Skor Lingkungan</b><small>Indeks Kesehatan &amp; Stabilitas Sistem</small><span>Level Lingkungan <em id="envl">2</em> / 3</span><div class="segs lv" id="s-lv"></div></div>
+    <div class="envtx"><b>Skor Lingkungan</b><small>Indeks Kesehatan &amp; Stabilitas Sistem</small><span>Akses X-Labs <em id="envl">0</em> / 2</span><div class="segs lv" id="s-lv"></div></div>
     <svg class="envwm" viewBox="0 0 1949 1144" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M1948 0 795 9 339 361 142 523 673 501 0 1143 1214 1134 1854 621 1280 623ZM661 830 803 706 1201 708 1079 828ZM918 433 1050 302 1325 307 1199 432Z"/></svg>
   </section>
 
   <div class="pr2">
     <section class="card pfc" id="pfc">
       <div class="pft"><span>Profil Pengguna</span><svg class="ic pl" aria-hidden="true" focusable="false"><use href="#i-person"/></svg></div>
-      <div class="pfi" id="pfi"><span id="pfUser">e0f42a93</span><span id="pfId">ID : 182</span><span id="pfCode">96dede9bf729094f</span></div>
+      <div class="pfi" id="pfi"><span id="pfUser"></span><span id="pfId">ID : </span><span id="pfCode"></span></div>
     </section>
     <section class="card lic2">
       <span class="chip">GRATIS</span>
-      <div class="uidr"><b id="uid" class="cp">e0f42a93</b><button id="copy" aria-label="Salin ID"><svg class="ic"><use href="#i-copy"/></svg></button></div>
+      <div class="uidr"><b id="uid" class="cp"></b><button id="copy" aria-label="Salin ID"><svg class="ic"><use href="#i-copy"/></svg></button></div>
       <p class="lab">Berlaku Sampai: Selamanya</p>
       <button class="pill" data-toast="Pembelian belum aktif di pratinjau">BELI / PERBARUI</button>
     </section>
@@ -1067,7 +1068,7 @@ html.pxrm .cc.pxo:not(.open) .cc-p,html.pxrm .gz-ph.pxsw,html.pxrm .gz-ph.pxso{a
       <button class="go" id="go" tabindex="-1" aria-hidden="true"><svg class="ic"><use href="#i-chev"/></svg></button>
     </div>
     <div class="tmr"><b id="timer">00:00:00</b><span class="lab">Waktu Aktif</span></div>
-    <div class="mcs"><span class="mc"><i>PID</i>13513</span><span class="mc"><i>UID</i>2000</span><span class="mc"><i>VER</i>1.0.0(10)</span></div>
+    <div class="mcs"><span class="mc" id="mcPid"><i>PID</i>N/A</span><span class="mc" id="mcUid"><i>UID</i>N/A</span><span class="mc"><i>VER</i>1.0.0(10)</span></div>
   </section>
 
   <div class="sech"><div class="sec">Informasi Sistem</div><span class="chip vv">Versi 1.0.0</span></div>
@@ -1185,7 +1186,7 @@ html.pxrm .cc.pxo:not(.open) .cc-p,html.pxrm .gz-ph.pxsw,html.pxrm .gz-ph.pxso{a
  <div class="gz-top">
   <div class="gz-brand" id="gspBrand" role="img" aria-label="BLAZE CORE"><svg class="bc-logo gz-lg" viewBox="0 0 1468 404" preserveAspectRatio="xMinYMid meet"><use href="#bc-logo"/></svg></div>
   <div class="gz-sep" style="left:calc(270*var(--p))"></div>
-  <div class="gz-lv" id="gspLvBtn" aria-label="Status aktivasi"><span>LVL<b id="gspLv">2</b><em>/3</em></span><div class="gz-sg" id="gspLvSeg"><i></i><i></i><i></i></div></div>
+  <div class="gz-lv" id="gspLvBtn" aria-label="Status akses X-Labs"><span>X-LABS<b id="gspLv">0</b><em>/2</em></span><div class="gz-sg" id="gspLvSeg"><i></i><i></i></div></div>
   <div class="gz-tabs" role="navigation" aria-label="Menu Game Space">
    <button class="gz-tab on" aria-label="Beranda"><svg viewBox="0 0 24 24"><path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-6 1-9z"/></svg></button>
    <button class="gz-tab" aria-label="Performa"><svg viewBox="0 0 24 24"><path d="M4 17a9 9 0 1 1 16 0"/><path d="M12 14l4-4"/></svg></button>
@@ -1203,11 +1204,11 @@ html.pxrm .cc.pxo:not(.open) .cc-p,html.pxrm .gz-ph.pxsw,html.pxrm .gz-ph.pxso{a
   <button class="gz-ap" id="gspApps" aria-label="Pusat Kontrol"><svg viewBox="0 0 24 24" width="42%" height="42%" fill="currentColor"><circle cx="5" cy="5" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="19" cy="19" r="2"/></svg></button>
   <div class="gz-st"><div><b id="gspRam">N/A</b><small>RAM</small></div><div class="gz-sg" id="gspRamSeg"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
  </div>
- <div class="gz-id" id="gspId">e0f42a93</div>
+ <div class="gz-id" id="gspId"></div>
  <div class="gz-cards">
   <div class="gz-c" style="width:calc(205*var(--p))"><small>INTERVAL PING</small><b><span id="gspPing">N/A</span><u class="gz-ok"></u></b><svg class="gz-sp" viewBox="0 0 120 22" preserveAspectRatio="none"><path id="gspSp" d="M0 11H120" fill="none" stroke="var(--ac)" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg></div>
   <div class="gz-c" style="width:calc(205*var(--p))"><small>SUHU</small><b id="gspTemp">N/A</b><div class="gz-tb"><i id="gspTm"></i></div></div>
-  <div class="gz-c gz-sd" style="width:calc(175*var(--p))"><small>KECEPATAN CPU</small><svg viewBox="0 0 100 100" class="gz-gg"><circle cx="50" cy="50" r="38" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="6" stroke-linecap="round" stroke-dasharray="179.07 238.76" transform="rotate(135 50 50)"/><circle id="gspGa" cx="50" cy="50" r="38" fill="none" stroke="var(--ac)" stroke-width="6" stroke-linecap="round" stroke-dasharray="0 238.76" transform="rotate(135 50 50)"/></svg><div class="gz-gv"><b id="gspGhz">N/A</b><small>GHz</small></div></div>
+  <div class="gz-c gz-sd"><small>KECEPATAN CPU</small><svg viewBox="0 0 100 100" class="gz-gg"><circle cx="50" cy="50" r="38" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="6" stroke-linecap="round" stroke-dasharray="179.07 238.76" transform="rotate(135 50 50)"/><circle id="gspGa" cx="50" cy="50" r="38" fill="none" stroke="var(--ac)" stroke-width="6" stroke-linecap="round" stroke-dasharray="0 238.76" transform="rotate(135 50 50)"/></svg><div class="gz-gv"><b id="gspGhz">N/A</b><small>GHz</small></div></div>
  </div>
  <div class="gz-ph" id="gspPh">Fitur akan ditambahkan di sini</div>
  <div class="gz-demo" id="gspDemo">PRATINJAU · ANGKA CONTOH</div>
@@ -1327,13 +1328,30 @@ $('#copy').onclick=function(){
   var v=($('#uid').textContent||'').trim();if(!v){toast('Gagal menyalin ID');return}
   pxCopyText(v,function(){toast('ID disalin')},function(){toast('Gagal menyalin ID')})
 };
-/* Info kartu Profil Pengguna: hanya tampilan, tidak bisa disalin. Nilai diturunkan stabil dari ID; ganti lewat window.PXP={user,id,code} bila data akun asli tersedia. */
+/* Identitas Profil. Semua nilai nyata, tidak ada angka bawaan:
+   - ID Pengguna (#pfUser, #uid, #hid, #gspId) + ID instalasi (#pfId, #pfCode): acak, dibuat SEKALI oleh native lalu disimpan permanen (BlazeCore.identity()).
+   - PID / UID (#mcPid, #mcUid): dibaca langsung dari Android (Process.myPid / myUid) setiap halaman dibuka.
+   Dibuka di browser (tanpa APK): ID acak dibuat sekali dan disimpan di localStorage; PID/UID tampil N/A.
+   Info kartu Profil Pengguna hanya tampilan, tidak bisa disalin (ID Pengguna disalin lewat tombol salin di kartu lisensi). */
 (function(){
-  function h(s){var a=2166136261,i;for(i=0;i<s.length;i++){a^=s.charCodeAt(i);a=Math.imul(a,16777619)>>>0}return a>>>0}
-  function x8(n){return('00000000'+n.toString(16)).slice(-8)}
-  window.pxProfFill=function(){var u=(($('#uid')||{}).textContent||'').trim(),P=window.PXP||{};
-    var user=P.user||u,id=P.id!=null?P.id:(h(u)%900+100),code=P.code||(x8(h(u+'#a'))+x8(h(u+'#b')));
-    var a=$('#pfUser'),b=$('#pfId'),c=$('#pfCode');if(a)a.textContent=user;if(b)b.textContent='ID : '+id;if(c)c.textContent=code};
+  function hex(n){var a=new Uint8Array(n/2),s='',i;try{crypto.getRandomValues(a)}catch(e){for(i=0;i<a.length;i++)a[i]=Math.floor(Math.random()*256)}for(i=0;i<a.length;i++)s+=('0'+a[i].toString(16)).slice(-2);return s}
+  function ok(s,n){return typeof s==='string'&&s.length===n&&/^[0-9a-f]+$/.test(s)}
+  function sid(code){return(parseInt(code.slice(0,8),16)%900)+100}
+  function nat(){try{var N=window.BlazeCore;if(N&&typeof N.identity==='function'){var o=JSON.parse(N.identity());if(ok(o.user,8)&&ok(o.code,16)){if(!(o.id>=100&&o.id<=999))o.id=sid(o.code);return o}}}catch(e){}return null}
+  var mem=null;
+  function web(){
+    if(mem)return mem;
+    var o=null;try{o=JSON.parse(localStorage.getItem('px_ident')||'null')}catch(e){}
+    if(!o||!ok(o.user,8)||!ok(o.code,16)){o={user:hex(8),code:hex(16)};try{localStorage.setItem('px_ident',JSON.stringify(o))}catch(e){}}
+    o.id=sid(o.code);return(mem=o)
+  }
+  function tail(el,t){if(!el)return;var n=el.lastChild;if(n&&n.nodeType===3)n.nodeValue=t;else el.appendChild(document.createTextNode(t))}
+  function num(v){return(typeof v==='number'&&isFinite(v)&&v>=0)?String(Math.floor(v)):'N/A'}
+  window.pxProfFill=function(){
+    var d=nat(),w=d||web();
+    ['#pfUser','#uid','#hid','#gspId'].forEach(function(q){var e=$(q);if(e)e.textContent=w.user});
+    var b=$('#pfId'),c=$('#pfCode');if(b)b.textContent='ID : '+w.id;if(c)c.textContent=w.code;
+    tail($('#mcPid'),num(d&&d.pid));tail($('#mcUid'),num(d&&d.uid))};
   pxProfFill();
   ['copy','cut','dragstart'].forEach(function(ev){document.addEventListener(ev,function(e){var t=e.target;t=t&&t.nodeType===3?t.parentElement:t;var s=window.getSelection&&getSelection(),n=s&&s.anchorNode;n=n&&n.nodeType===3?n.parentElement:n;if((t&&t.closest&&t.closest('.pfc'))||(n&&n.closest&&n.closest('.pfc')))e.preventDefault()},true)});
 })();
@@ -1459,7 +1477,7 @@ addEventListener('pointerup',function(e){endDrag(e,false)});
 addEventListener('pointercancel',function(e){endDrag(e,true)});
 pg.addEventListener('click',function(e){if(performance.now()-lastDrag<350){e.stopPropagation();e.preventDefault()}},true);
 mw();place(0);gearGap();setTimeout(function(){try{setTab(0)}catch(e){}},0);
-seg($('#s-lv'),3,2);
+seg($('#s-lv'),2,0);
 var C=2*Math.PI*42,t=0,g=1.04,ram=46,ping=27;
 function p2(n){return String(Math.floor(n)).padStart(2,'0')}
 var T0=Date.now();
@@ -1478,16 +1496,22 @@ function tick(){
 }
 tick();t=0;$('#timer').textContent='00:00:00';
 setInterval(function(){if(document.hidden)return;tick();if(L!=='id'&&!(window.pxBusy&&pxBusy()))applyLang(true)},1000);
-/* ===== Aktivasi 3 level (nyata): LV2 = Shizuku aktif; LV3 = Akses Penggunaan + Tampil di atas aplikasi lain (izin asli dari Android).
-   Level tertinggi yang pernah dicapai disimpan di localStorage 'px-act' agar tidak kembali ke LV1 tiap aplikasi dibuka. ===== */
-var ACT=window.PXACT={NAME:['','AWAL','LANJUTAN','AKHIR'],saved:1,lv:1,shz:false,perm:{usage:false,overlay:false},subs:[],
+/* ===== Akses X-Labs (nyata): terbuka bila Wireless Debugging DAN Shizuku tersambung. Tanpa level.
+   Status dibaca dari native (BlazeCore.xlabsState) dan diperbarui tiap 2 dtk + saat koneksi berubah. Di browser (tanpa APK) = demo terbuka. ===== */
+var ACT=window.PXACT={st:{wireless:false,shizuku:false,usage:false,overlay:false,sdk:0,open:false},lv:0,shz:false,perm:{usage:false,overlay:false},subs:[],init:false,
  sub:function(f){this.subs.push(f)},
- ok:function(m){return this.lv>=m},
- calc:function(){return window.BlazeCore&&BlazeCore.level?BlazeCore.level():1},
- sync:function(){var n=this.calc(),o=this.lv;this.lv=n;
-  if(n!==o){this.subs.forEach(function(f){try{f(n,o)}catch(e){}});toast((n>o?'Naik':'Turun')+' ke LV '+n+' / 3 \u00b7 '+this.NAME[n])}}};
+ ok:function(){return !!this.st.open},
+ need:function(){var m=[];if(!this.st.shizuku)m.push('Shizuku');if(!this.st.wireless)m.push('Wireless Debugging');return m},
+ calc:function(){if(!window.BlazeCore||!BlazeCore.xlabsState)return {wireless:true,shizuku:true,usage:true,overlay:true,sdk:99,open:true};
+  try{return JSON.parse(BlazeCore.xlabsState())}catch(e){return this.st}},
+ sync:function(){var n=this.calc(),o=this.st,first=!this.init;this.init=true;this.st=n;this.lv=(n.wireless?1:0)+(n.shizuku?1:0);
+  this.perm={usage:!!n.usage,overlay:!!n.overlay};
+  if(first||n.open!==o.open||n.wireless!==o.wireless||n.shizuku!==o.shizuku){
+   this.subs.forEach(function(f){try{f(n,o,first)}catch(e){}});
+   if(!first)toast(n.open?'X-Labs terbuka \u00b7 Shizuku & Wireless Debugging tersambung':'Koneksi terputus \u00b7 hubungkan '+this.need().join(' & ')+' lagi');
+   try{envTick()}catch(e){}}}};
 setTimeout(function(){envTick()},0);
-window.pxPerm=function(j){try{var o=typeof j=='string'?JSON.parse(j):j;ACT.perm={usage:!!o.usage,overlay:!!o.overlay}}catch(e){}ACT.sync()};
+window.pxPerm=function(j){ACT.sync()};
 var sh=$('#sheet'),shzOn=false,ses=0;
 function openSheet(){if(window.pxVeil)pxVeil.off();sh.removeAttribute('inert');sh.classList.add('open');sh.scrollTop=0}
 function closeSheet(){if(window.pxVeil&&sh.classList.contains('open'))pxVeil.on();sh.classList.remove('open');sh.setAttribute('inert','')}
@@ -1544,9 +1568,9 @@ clearTimeout(el._pt);el.classList.remove('pxso');
 var f=function(x,d,u){return x==null?'N/A':x.toFixed(d).replace('.',',')+(u||'')},row=function(k,v){return '<div class="gz-pr"><span>'+k+'</span><b>'+v+'</b></div>'},h='';
 if(n==1)h=row('CPU',f(gV.ghz,2,' GHz'))+row('CPU MAKS',f(gV.maxGhz,2,' GHz'))+row('RAM',gV.ram==null?'N/A':gV.ram+'%')+row('PING',f(gV.ping,1,' ms'));
 else if(n==2)h=row('BATERAI',gV.bat==null?'N/A':gV.bat+'%')+row('SUHU BATERAI',f(gV.temp,1,'\u00b0C'));
-else h='<button class="gz-pb" id="gspP1">DETAIL GAME</button><button class="gz-pb'+(ACT.ok(2)?'':' lk')+'" id="gspP3">PENGATURAN PERFORMA'+(ACT.ok(2)?'':' \u00b7 LV 2')+'</button>';
+else h='<button class="gz-pb" id="gspP1">DETAIL GAME</button><button class="gz-pb" id="gspP3">PENGATURAN PERFORMA</button>';
 el.innerHTML=h;el.style.display='flex';
-if(n==3){$('#gspP1').onclick=gspSetOpen;$('#gspP3').onclick=function(){if(!ACT.ok(2)){toast('Terkunci \u00b7 butuh LV 2 (LANJUTAN)');return}gspClose();var b=document.querySelector('nav button[data-v=lab]');if(b)b.click()}}}
+if(n==3){$('#gspP1').onclick=gspSetOpen;$('#gspP3').onclick=function(){gspClose();var b=document.querySelector('nav button[data-v=lab]');if(b)b.click()}}}
 function gspTab(n){var pv=gTab;gTab=n;document.querySelectorAll('.gz-tab').forEach(function(b,j){b.classList.toggle('on',j===n)});gspPanel();
 if(n&&n!==pv&&gsp.classList.contains('open')&&!rmo()){var el=$('#gspPh');el.style.setProperty('--pxd',n>pv?1:-1);el.classList.remove('pxsw');void el.offsetWidth;el.classList.add('pxsw');clearTimeout(el._st);el._st=setTimeout(function(){el.classList.remove('pxsw')},400)}}
 function gspSetOpen(){gmOpen(gCur);}
@@ -1800,7 +1824,8 @@ var L='id',R={},D={
 'BELI / PERBARUI':['BUY / RENEW','COMPRAR / RENOVAR'],
 'Layanan Istimewa':['Premium Service','Serviço Premium'],
 'Layanan Pengguna':['User Service','Serviço do Usuário'],
-'Perlu Aktivasi':['Activation Required','Ativação Necessária'],
+'Belum tersambung':['Not connected','Não conectado'],
+'Hubungkan Shizuku dan Wireless Debugging untuk membuka X-Labs':['Connect Shizuku and Wireless Debugging to unlock X-Labs','Conecte o Shizuku e a Depuração sem fio para liberar o X-Labs'],
 'Profil Pengguna':['User Profile','Perfil do Usuário'],
 'Waktu Aktif':['Uptime','Tempo Ativo'],
 'Informasi Sistem':['System Information','Informações do Sistema'],
@@ -1962,7 +1987,7 @@ var sl0='sys';try{sl0=localStorage.getItem('px-lang')||'sys'}catch(e){}
 setLang(sl0);
 
 
-function envTick(){var cp=Math.round(g/1.82*100),pS=Math.max(0,Math.min(100,100-(ping-20)*0.8));var sc=Math.round(Math.max(0,Math.min(100,0.30*(100-ram)+0.25*(100-cp)+0.15*(100-77)+0.30*pS)));var lv=ACT.lv;$('#envn').textContent=sc;$('#envp').setAttribute('stroke-dasharray',(C*sc/100).toFixed(1)+' '+C.toFixed(1));$('#envl').textContent=lv;var hl=$('#hlv');if(hl)hl.textContent=lv;var hn=$('#hlvn');if(hn)hn.textContent=ACT.NAME[lv].charAt(0)+ACT.NAME[lv].slice(1).toLowerCase();seg($('#s-lv'),3,lv)}
+function envTick(){var cp=Math.round(g/1.82*100),pS=Math.max(0,Math.min(100,100-(ping-20)*0.8));var sc=Math.round(Math.max(0,Math.min(100,0.30*(100-ram)+0.25*(100-cp)+0.15*(100-77)+0.30*pS)));var lv=ACT.lv;$('#envn').textContent=sc;$('#envp').setAttribute('stroke-dasharray',(C*sc/100).toFixed(1)+' '+C.toFixed(1));$('#envl').textContent=lv;var hn=$('#hlvn');if(hn)hn.textContent=ACT.ok()?'Aktif':lv?'Sebagian':'Siaga';seg($('#s-lv'),2,lv)}
 envTick();setInterval(function(){if(!document.hidden)envTick()},1000);
 
 (function(){
@@ -2003,7 +2028,7 @@ acc:function(){return sld('clk','Klik Batas Waktu',['Terendah','Sedang','Terting
 gp:function(){return '<div class="lbck2">'+chk('go','fr','Freezer scheduler')+chk('go','mc','Max Cached')+chk('go','mm','Memory Compaction')+chk('go','ik','Imperceptible Kill')+'</div>'},
 bd:function(){return '<div class="lbbd"><div class="lbbs">'+ST.map(function(k){return '<button data-st="'+k+'" class="'+(S.cs==k?'sel':'')+'" aria-label="'+k+'"><i class="xi" data-m="'+k+'"></i></button>'}).join('')+'</div><div class="lbmid"><span class="lbxy" id="lbXY"></span><div class="lbrg"><button class="ar u" data-ar="u" aria-label="Atas">'+TRI.replace('@@deg@@','0deg')+'</button><button class="ar d" data-ar="d" aria-label="Bawah">'+TRI.replace('@@deg@@','180deg')+'</button><button class="ar l" data-ar="l" aria-label="Kiri">'+TRI.replace('@@deg@@','-90deg')+'</button><button class="ar r" data-ar="r" aria-label="Kanan">'+TRI.replace('@@deg@@','90deg')+'</button><button class="ct" data-a="rot" aria-label="Putar"><i class="xi" id="lbPv"></i></button><span class="lbdeg" id="lbDeg"></span></div></div><div class="lbvz"><span>Size</span><input type="range" min="16" max="120" value="'+S.cz+'" data-k="cz" aria-label="Size"><b id="lbSz"></b></div></div><div class="lbsl"><b>Opacity<em id="lbOp"></em></b><input type="range" min="10" max="100" value="'+S.co+'" data-k="co" aria-label="Opacity"></div><div class="lbsw8">'+CL.map(function(c){return '<button data-cc="'+c+'" class="'+(S.cc==c?'sel':'')+'" style="background:'+c+'" aria-label="'+c+'"></button>'}).join('')+'</div>'},
 rg:function(){return '<div class="lbck1">'+chk('rog','cpu','CPU Information')+chk('rog','ram','RAM Information')+chk('rog','tmp','Temperature Information')+chk('rog','bat','Battery Information')+chk('rog','fps','FPS Information')+chk('rog','time','Time Information')+'</div>'+sld('rs','Ukuran Monitor',['S','M','L','XL'])+sld('ro','Transparansi Latar',['30%','50%','64%','80%','100%'])+sld('rr','Refresh Data',['0,5 dtk','1 dtk','2 dtk','5 dtk'])+'<div class="lbck1" style="margin-top:14px">'+chk('rog','lock','Kunci posisi (sentuhan tembus ke game)')+chk('rog','demo','Mode contoh di preview (angka DEMO)')+'</div><div style="margin-top:14px"><button class="lbpl" data-a="rgpos">RESET POSISI</button></div>'}};
-var ACT=window.PXACT,LVM={bd:1,an:1,dpi:2,sens:2,acc:2,sf:2,cc:2,gp:3,rg:3},LKI='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+var ACT=window.PXACT,LKI='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 var F=[
 {id:'dpi',c:'k',ic:'l-scan',t:'DPI Smart Custom',d:'Fitur ini menyesuaikan skala DPI secara dinamis agar kontrol terasa lebih presisi, stabil, dan nyaman digunakan dalam berbagai kondisi penggunaan.'},
 {id:'sens',c:'k',ic:'l-ptr',t:'Patch Sensitivitas 1.0',d:'Penyesuaian otomatis untuk sensitivity yang lebih optimal. [ TIDAK SEMUA DEVICE BEKERJA ]'},
@@ -2015,13 +2040,24 @@ var F=[
 {id:'bd',c:'v',ic:'l-xh',t:'Kustomisasi Bidik Anda',d:'Memudahkan untuk membidik ketika anda menggunakan senjata yang tidak memiliki crosshair'},
 {id:'rg',c:'v',ic:'l-act',t:'Pemantauan ROG',d:'Pemantauan Suhu, jam, GPU, CPU, FPS secara real-time dengan menggunakan style ROG'}];
 q('#lbList').innerHTML=F.map(function(f){var on=!!S.on[f.id],pn=PN[f.id];
-return '<section class="lbc" data-c="'+f.c+'" data-lv="'+(LVM[f.id]||1)+'"><svg class="ic s lbwm"><use href="#'+f.ic+'"/></svg><div class="lbfh"><span class="lbic"><svg class="ic s"><use href="#'+f.ic+'"/></svg></span><div><b>'+f.t+'</b><p>'+f.d+'</p></div><div class="lbfx"><span class="lbkb">'+LKI+'Perlu Aktivasi</span>'+(f.id=='bd'?'<button class="lbrs" data-a="bdr" aria-label="Reset"><svg class="ic s"><use href="#l-rs"/></svg></button>':'')+'<button class="tg" role="switch" aria-checked="'+on+'" data-f="'+f.id+'" aria-label="'+f.t+'"></button></div></div>'+(pn?'<div class="lbp'+(on?' open':'')+'"><div><div class="lbpi">'+pn()+'</div></div></div>':'')+'</section>'}).join('');
-function lbLock(){var ch=false;F.forEach(function(f){if(!ACT.ok(LVM[f.id]||1)&&S.on[f.id]){S.on[f.id]=false;ch=true;if(f.id=='rg')BR.call('rg',rgPayload(false),'')}});
-qa('.lbc').forEach(function(c){var lk=!ACT.ok(+c.dataset.lv);c.classList.toggle('lk',lk);var t=c.querySelector('.tg');if(t){t.setAttribute('aria-disabled',lk?'true':'false');if(lk){t.setAttribute('aria-checked','false');var pn=c.querySelector('.lbp');if(pn)pn.classList.remove('open')}}});
-if(ch){save();apply()}}
+return '<section class="lbc" data-c="'+f.c+'"><svg class="ic s lbwm"><use href="#'+f.ic+'"/></svg><div class="lbfh"><span class="lbic"><svg class="ic s"><use href="#'+f.ic+'"/></svg></span><div><b>'+f.t+'</b><p>'+f.d+'</p></div><div class="lbfx"><span class="lbkb">'+LKI+'Belum tersambung</span>'+(f.id=='bd'?'<button class="lbrs" data-a="bdr" aria-label="Reset"><svg class="ic s"><use href="#l-rs"/></svg></button>':'')+'<button class="tg" role="switch" aria-checked="'+on+'" data-f="'+f.id+'" aria-label="'+f.t+'"></button></div></div>'+(pn?'<div class="lbp'+(on?' open':'')+'"><div><div class="lbpi">'+pn()+'</div></div></div>':'')+'</section>'}).join('');
+var lbGate=null;
+function lbLock(n,o,first){var open=ACT.ok(),st=ACT.st;
+if(!lbGate){lbGate=document.createElement('div');lbGate.className='lbgate';lbGate.id='lbGate';q('#lbList').parentNode.insertBefore(lbGate,q('#lbList'))}
+lbGate.hidden=open;
+lbGate.innerHTML='<b>'+trs('Hubungkan Shizuku dan Wireless Debugging untuk membuka X-Labs')+'</b><div class="gp"><span class="'+(st.shizuku?'on':'')+'">Shizuku</span><span class="'+(st.wireless?'on':'')+'">Wireless Debugging</span></div>';
+F.forEach(function(f){var c=q('.lbc[data-c] .tg[data-f="'+f.id+'"]');c=c&&c.closest('.lbc');if(!c)return;var t=c.querySelector('.tg'),pn=c.querySelector('.lbp');
+c.classList.toggle('lk',!open);t.setAttribute('aria-disabled',open?'false':'true');
+var on=open&&!!S.on[f.id];t.setAttribute('aria-checked',on);if(pn)pn.classList.toggle('open',on)});
+/* koneksi pulih: lanjutkan Pemantauan ROG yang tadinya menyala; koneksi putus: matikan overlay native (Go Phone tetap di sistem sampai dimatikan) */
+if(!first&&o){if(open&&!o.open&&S.on.rg)BR.call('rg',rgPayload(true),'');if(!open&&o.open)BR.call('rg',rgPayload(false),'')}}
+/* Hasil fitur dari native: pesan + matikan toggle bila fitur gagal / tidak didukung */
+window.pxFeat=function(r){try{if(typeof r=='string')r=JSON.parse(r)}catch(e){return}
+if(!r||!r.id)return;if(r.msg)toast(r.msg);
+if(r.ok===false&&S.on[r.id]){S.on[r.id]=false;var b=q('.tg[data-f="'+r.id+'"]');if(b){b.setAttribute('aria-checked','false');var pn=b.closest('.lbc').querySelector('.lbp');if(pn)pn.classList.remove('open')}save();apply()}};
 ACT.sub(lbLock);
 function setP(el){el.style.setProperty('--p',((el.value-el.min)/(el.max-el.min)*100)+'%')}
-qa('#v-lab input[type=range]').forEach(setP);lbLock();
+qa('#v-lab input[type=range]').forEach(setP);ACT.sync();
 qa('.lbbs .xi').forEach(function(i){i.style.setProperty('--m',MS[i.dataset.m])});
 var tmp=null,bat=null,fr=0,fps=null,lastT=performance.now();
 try{if(navigator.getBattery)navigator.getBattery().then(function(b){function u(){bat=Math.round(b.level*100);window.pxBat=bat}u();b.addEventListener('levelchange',u)})}catch(e){}
@@ -2056,11 +2092,11 @@ rogTick()}
 function syncBd(){var a=q('[data-k=cz]'),b=q('[data-k=co]');a.value=S.cz;b.value=S.co;setP(a);setP(b);qa('[data-cc]').forEach(function(x){x.classList.toggle('sel',x.dataset.cc==S.cc)})}
 var lab=q('#v-lab');
 lab.addEventListener('click',function(e){var t=e.target,b;
-var lkc=t.closest('.lbc.lk');if(lkc){toast('Terkunci \u00b7 butuh LV '+lkc.dataset.lv+' ('+ACT.NAME[+lkc.dataset.lv]+')');return}
-if(b=t.closest('[data-f]')){var id=b.dataset.f,on=!S.on[id];S.on[id]=on;b.setAttribute('aria-checked',on);var p=b.closest('.lbc').querySelector('.lbp');if(p)p.classList.toggle('open',on);if(id=='dpi'&&on)dpRead();var f=F.filter(function(x){return x.id==id})[0];BR.call(id,id=='rg'?rgPayload(on):{on:on,cfg:S},trs(f.t)+': '+trs(on?'Aktif':'Belum aktif'));if(id=='cc'&&on){setTimeout(function(){S.on.cc=false;b.setAttribute('aria-checked','false');save()},1200)}save();apply();return}
+var lkc=t.closest('.lbc.lk');if(lkc){toast('Hubungkan '+ACT.need().join(' & ')+' dulu');return}
+if(b=t.closest('[data-f]')){var id=b.dataset.f,on=!S.on[id];S.on[id]=on;b.setAttribute('aria-checked',on);var p=b.closest('.lbc').querySelector('.lbp');if(p)p.classList.toggle('open',on);if(id=='dpi'&&on)dpRead();if(id=='gp'&&on&&ACT.st.sdk&&ACT.st.sdk<30){S.on[id]=false;b.setAttribute('aria-checked','false');if(p)p.classList.remove('open');save();toast('Go Phone tidak didukung: butuh Android 11 atau lebih baru');return}var f=F.filter(function(x){return x.id==id})[0];BR.call(id,id=='rg'?rgPayload(on):{on:on,cfg:S},trs(f.t)+': '+trs(on?'Aktif':'Belum aktif'));if(id=='cc'&&on){setTimeout(function(){S.on.cc=false;b.setAttribute('aria-checked','false');save()},1200)}save();apply();return}
 if(b=t.closest('[data-fl]')){qa('#lbFl button').forEach(function(x){x.classList.toggle('sel',x===b)});var k=b.dataset.fl;qa('.lbc').forEach(function(c){c.hidden=k!='all'&&c.dataset.c!=k});return}
 if(b=t.closest('[data-pk]')){S.pk=b.dataset.pk;qa('[data-pk]').forEach(function(x){x.classList.toggle('sel',x===b)});save();return}
-if(b=t.closest('.lbck')){var g=b.dataset.g,k2=b.dataset.k;S[g][k2]=S[g][k2]?0:1;b.classList.toggle('on',!!S[g][k2]);save();rogTick();if(g=='rog'&&S.on.rg)BR.call('rg',rgPayload(true),'');return}
+if(b=t.closest('.lbck')){var g=b.dataset.g,k2=b.dataset.k;S[g][k2]=S[g][k2]?0:1;b.classList.toggle('on',!!S[g][k2]);save();rogTick();if(g=='rog'&&S.on.rg)BR.call('rg',rgPayload(true),'');if(g=='go'&&S.on.gp)BR.call('gp',{on:true,cfg:S},'');return}
 if(b=t.closest('[data-st]')){S.cs=b.dataset.st;qa('[data-st]').forEach(function(x){x.classList.toggle('sel',x===b)});save();apply();return}
 if(b=t.closest('[data-ar]')){var a=b.dataset.ar;if(a=='u')S.cy-=2;if(a=='d')S.cy+=2;if(a=='l')S.cx-=2;if(a=='r')S.cx+=2;S.cx=Math.max(-300,Math.min(300,S.cx));S.cy=Math.max(-300,Math.min(300,S.cy));save();apply();return}
 if(b=t.closest('[data-cc]')){S.cc=b.dataset.cc;qa('[data-cc]').forEach(function(x){x.classList.toggle('sel',x===b)});save();apply();return}
