@@ -27,12 +27,23 @@ import kotlin.concurrent.thread
 class BlazeBridge(private val ctx: Context) {
     companion object {
         /** true bila pengguna mematikan animasi sistem ("Hapus animasi" / skala animasi 0x). */
+        private const val PREFS = "blaze_settings"
+        /** Pengaturan > Intro pembuka. Bawaan: nyala. */
+        fun introEnabled(ctx: Context): Boolean =
+            ctx.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("intro", true)
+
         fun isMotionReduced(ctx: Context): Boolean = try {
             Settings.Global.getFloat(ctx.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
         } catch (e: Exception) { false }
     }
 
     @JavascriptInterface fun reduceMotion(): Boolean = isMotionReduced(ctx)
+
+    /** Toggle Intro pembuka di Pengaturan: true = intro diputar saat aplikasi dibuka. */
+    @JavascriptInterface fun introOn(): Boolean = introEnabled(ctx)
+    @JavascriptInterface fun setIntro(on: Boolean) {
+        ctx.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("intro", on).apply()
+    }
 
     /** true bila logo native yang menampilkan layar pembuka; halaman web lalu menyembunyikan splash logo miliknya. */
     @JavascriptInterface fun nativeSplash(): Boolean = (ctx as? MainActivity)?.hasNativeSplash() == true
@@ -50,7 +61,7 @@ class BlazeBridge(private val ctx: Context) {
     @JavascriptInterface fun adbStatus(): String = if (AdbState.ok) "ok" else "limited"
     /** Status proses Wireless Debugging: idle, wait, pairing, connecting, ok, fail, cancel. */
     @JavascriptInterface fun wlState(): String = WirelessState.value
-    /** Status akses X-Labs (JSON): wireless, shizuku, shizukuRunning, usage, overlay, sdk, open. open = Wireless Debugging DAN Shizuku tersambung. */
+    /** Status akses X-Labs (JSON): wireless, shizuku, shizukuRunning, usage, overlay, sdk, open. open = Wireless Debugging ATAU Shizuku tersambung (LV 2). */
     @JavascriptInterface fun xlabsState(): String = XLabsAccess.json(ctx)
     @JavascriptInterface fun playMinutes(pkgs: String): Int = PlayTime.minutes(ctx, pkgs.split(",").map { it.trim() })
     @JavascriptInterface fun gameInfo(pkgs: String): String = GameInfo.json(ctx, pkgs.split(",").map { it.trim() })
@@ -80,7 +91,7 @@ class BlazeBridge(private val ctx: Context) {
         val j = runCatching { JSONObject(json) }.getOrDefault(JSONObject())
         // Fitur X-Labs hanya jalan bila Wireless Debugging + Shizuku tersambung (mematikan fitur selalu boleh)
         if (id in XLABS && on(j) && !XLabsAccess.unlocked()) {
-            Feature.report(id, false, "Hubungkan Shizuku dan Wireless Debugging dulu untuk memakai fitur ini"); return
+            Feature.report(id, false, "Butuh LV 2: sambungkan Shizuku atau Wireless Debugging dulu"); return
         }
         when (id) {
             "gp" -> GoPhone.apply(ctx, on(j), j.optJSONObject("cfg"))

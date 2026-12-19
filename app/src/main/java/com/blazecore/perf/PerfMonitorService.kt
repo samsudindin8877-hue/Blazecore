@@ -199,7 +199,7 @@ class PerfMonitorService : Service() {
                 if (!XLabsAccess.unlocked()) {
                     if (++lost >= 3) {                              // Shizuku / Wireless Debugging putus: monitor berhenti, bukan menampilkan angka palsu
                         h.post {
-                            android.widget.Toast.makeText(applicationContext, "Koneksi Shizuku / Wireless Debugging terputus \u00b7 Pemantauan ROG dihentikan", android.widget.Toast.LENGTH_LONG).show()
+                            android.widget.Toast.makeText(applicationContext, "Shizuku dan Wireless Debugging terputus \u00b7 Pemantauan ROG dihentikan", android.widget.Toast.LENGTH_LONG).show()
                             shutdown()
                         }
                         return@execute

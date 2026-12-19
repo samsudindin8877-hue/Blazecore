@@ -8,16 +8,16 @@ import org.json.JSONObject
 
 /**
  * Gerbang akses X-Labs (menggantikan sistem LV lama).
- * X-Labs terbuka HANYA bila dua syarat terpenuhi bersamaan:
- *   1) Wireless Debugging tersambung (koneksi ADB hasil pairing di aplikasi), dan
- *   2) Shizuku berjalan DAN aplikasi ini sudah diberi izin Shizuku.
+ 2 level: LV 1 = belum tersambung (terkunci), LV 2 = terbuka. LV 2 tercapai bila SALAH SATU tersambung:
+ *   - Wireless Debugging (koneksi ADB hasil pairing di aplikasi), atau
+ *   - Shizuku berjalan DAN aplikasi ini sudah diberi izin Shizuku.
  * Izin Android lain (Tampil di atas aplikasi lain, Akses Penggunaan) TIDAK dianggap otomatis ikut diberikan:
  * keduanya dilaporkan terpisah dan diperiksa oleh fitur yang membutuhkannya.
  */
 object XLabsAccess {
     fun wireless(): Boolean = WirelessAdb.isConnected()
     fun shizuku(): Boolean = ShizukuHelper.granted()
-    fun unlocked(): Boolean = wireless() && shizuku()
+    fun unlocked(): Boolean = wireless() || shizuku()   // LV 2: salah satu cukup
 
     fun json(ctx: Context): String = JSONObject()
         .put("wireless", wireless())

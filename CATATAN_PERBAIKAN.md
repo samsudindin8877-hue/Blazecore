@@ -512,3 +512,13 @@ Hanya `assets/index.html` (markup `.pr2`, CSS blok "Update 1.0", JS salin ID).
 ### G. Batas yang jujur
 - Patch Sensitivitas, Akselerator Sentuh, Pelempar Permukaan, ANGLE Rendering belum punya implementasi native di build ini. Sebelumnya toggle-nya "menyala" tanpa efek; kini muncul pesan "belum tersedia" dan toggle kembali mati. DPI Smart Custom dan Kustomisasi Bidik tidak diubah.
 - Kode Kotlin ditulis tanpa kompilator di lingkungan ini (belum diuji build/HP). Build lewat GitHub Actions dan uji di perangkat.
+
+## Update 17: LV kembali, 2 level, Shizuku ATAU Wireless Debugging
+- Banner "Hubungkan Shizuku dan Wireless Debugging..." dihapus.
+- LV 1 = belum tersambung (terkunci); LV 2 = terbuka bila Shizuku ATAU Wireless Debugging tersambung (tidak harus keduanya). Indikator LV di header, kartu Lingkungan, dan Game Space memakai n / 2; lencana kartu terkunci "Perlu LV 2".
+- Native (`XLabsAccess.unlocked()`) memakai aturan yang sama. Pemantauan ROG berhenti hanya bila keduanya putus.
+
+## Update 18: elemen identitas global "By Bexzone" + ID (kanan atas)
+- Satu elemen `#pxIdent` (position:fixed) di luar `.app`: tidak ikut bergeser/dibuat ulang saat Layer 1/2/3 berganti. Posisi diukur sama di ketiga layer.
+- Kiri: teks "By Bexzone" redup; kanan: ID di kotak kecil berlatar `--accent` tema aktif (Abu/Oren/Biru/Hijau). ID disalin otomatis dari `#uid` (MutationObserver).
+- Jarak dari status bar: `top = --sat + 4px`. Chip header (V1.0 / ID / LV) digeser turun 14px agar tidak bertabrakan. Subjudul lama "By Bradx" disembunyikan supaya tidak dobel.

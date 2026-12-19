@@ -123,7 +123,7 @@ class MainActivity : Activity() {
 
         // Logo native di atas WebView selama halaman dimuat (menggantikan splash logo versi web).
         // Harus terpasang sebelum loadUrl: halaman menanyakan BlazeCore.nativeSplash() saat dibuka.
-        if (!BlazeBridge.isMotionReduced(this)) splash = LogoSplash(this).also { it.attach() }
+        if (!BlazeBridge.isMotionReduced(this) && BlazeBridge.introEnabled(this)) splash = LogoSplash(this).also { it.attach() }
 
         ViewCompat.setOnApplyWindowInsetsListener(web) { v, wi ->
             val bars = wi.getInsets(
