@@ -42,6 +42,12 @@
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="performance_monitor_overlay"/>
         </service>
 
+        <!-- Wireless Debugging: notifikasi native + pairing/koneksi ADB nyata. Foreground service supaya tidak dimatikan saat pengguna di layar Pengaturan. -->
+        <service android:name="com.blazecore.adb.WirelessPairingService" android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="wireless_debugging_pairing"/>
+        </service>
+
         <provider android:name="rikka.shizuku.ShizukuProvider"
             android:authorities="${applicationId}.shizuku"
             android:multiprocess="false" android:enabled="true" android:exported="true"

@@ -4,6 +4,7 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Build
@@ -18,9 +19,12 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.WindowInsetsCompat
+import com.blazecore.adb.AdbShell
 import com.blazecore.adb.AdbState
-import com.blazecore.adb.AdbTcp
 import com.blazecore.adb.ShizukuHelper
+import com.blazecore.adb.WirelessDebug
+import com.blazecore.adb.WirelessPairingService
+import com.blazecore.adb.WirelessState
 import com.blazecore.logo.LogoSplash
 import com.blazecore.perf.BlazeBridge
 import com.blazecore.perf.DisplayCtl
@@ -35,14 +39,22 @@ class MainActivity : Activity() {
     private var isGameSpaceActive = false
     // Inset terakhir (px CSS): atas, kanan, bawah, kiri
     private var insets = floatArrayOf(0f, 0f, 0f, 0f)
+    // Permintaan dari notifikasi Wireless Debugging ("Buka Blaze Core"): buka halaman Wireless setelah halaman web siap.
+    private var pendingOpenWireless = false
+    private var pageReady = false
 
     /** Cek ulang status layanan Shizuku tiap 2 dtk selama layar tampil (jaring pengaman selain listener binder). */
     private val shizukuPoll = object : Runnable {
         override fun run() {
             if (!resumed) return
             ShizukuHelper.refresh()
-            // Detak ADB TCP/IP: bila putus, level dihitung ulang
-            kotlin.concurrent.thread { if (AdbState.ok && AdbTcp.shell("echo 1") == null) AdbState.set(false) }
+            // Detak ADB (Wireless Debugging atau TCP/IP): bila putus, level dihitung ulang
+            kotlin.concurrent.thread {
+                if (AdbState.ok && AdbShell.run("echo 1") == null) {
+                    AdbState.set(false)
+                    if (WirelessState.value == "ok") WirelessState.set("idle")
+                }
+            }
             if (::web.isInitialized) web.evaluateJavascript("window.PXACT&&PXACT.sync()", null)
             ui.postDelayed(this, 2000)
         }
@@ -65,6 +77,9 @@ class MainActivity : Activity() {
         web = WebView(this).apply {
             setBackgroundColor(Color.parseColor("#0b0c0f"))
             settings.javaScriptEnabled = true
+            // Wajib agar <meta viewport width=360> dihormati: halaman diskalakan turun saat DPI besar membuat layar < 360dp (lihat pxFitVp di index.html)
+            settings.useWideViewPort = true
+            settings.loadWithOverviewMode = false
             settings.domStorageEnabled = true          // localStorage (pengaturan tersimpan)
             settings.allowFileAccess = false
             settings.allowContentAccess = false
@@ -76,7 +91,7 @@ class MainActivity : Activity() {
                 }
                 // Halaman web sudah tampil: mulai hitung mundur memudarnya logo native.
                 override fun onPageCommitVisible(v: WebView, url: String) { splash?.start() }
-                override fun onPageFinished(v: WebView, url: String) { pushInsets(); push(); pushMotion(); splash?.start() }
+                override fun onPageFinished(v: WebView, url: String) { pushInsets(); push(); pushMotion(); splash?.start(); pageReady = true; openWirelessIfRequested() }
                 // Renderer WebView dimatikan sistem (RAM tipis): bangun ulang layar, jangan ikut menutup aplikasi.
                 override fun onRenderProcessGone(v: WebView, d: RenderProcessGoneDetail): Boolean {
                     ui.post { if (!isFinishing) recreate() }
@@ -107,9 +122,40 @@ class MainActivity : Activity() {
         ShizukuHelper.listener = { on -> runOnUiThread { web.evaluateJavascript("window.pxShz&&pxShz($on)", null) } }
         // Smart DPI Custom: hasil baca/terapkan resolusi + DPI dikirim ke halaman (JSON = literal objek JS)
         DisplayCtl.listener = { json -> runOnUiThread { if (::web.isInitialized) web.evaluateJavascript("window.pxDisp&&pxDisp($json)", null) } }
+        // Status proses Wireless Debugging (menunggu kode / memasangkan / tersambung / gagal / dibatalkan) -> label di halaman
+        WirelessState.listener = { s -> runOnUiThread { if (::web.isInitialized) web.evaluateJavascript("window.pxWl&&pxWl('$s')", null) } }
+        pendingOpenWireless = intent?.getStringExtra(WirelessPairingService.EXTRA_OPEN) == WirelessPairingService.OPEN_WIRELESS
         ShizukuHelper.register()
         if (Build.VERSION.SDK_INT >= 33) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
         web.loadUrl("file:///android_asset/index.html")
+    }
+
+    /** Aksi "Buka Blaze Core" pada notifikasi Wireless Debugging saat aplikasi sudah berjalan. */
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent?.getStringExtra(WirelessPairingService.EXTRA_OPEN) == WirelessPairingService.OPEN_WIRELESS) {
+            pendingOpenWireless = true
+            openWirelessIfRequested()
+        }
+    }
+
+    private fun openWirelessIfRequested() {
+        if (!pendingOpenWireless || !pageReady || !::web.isInitialized) return
+        pendingOpenWireless = false
+        intent?.removeExtra(WirelessPairingService.EXTRA_OPEN)          // jangan terulang saat Activity dibuat ulang
+        ui.postDelayed({ if (::web.isInitialized) web.evaluateJavascript("window.pxOpenWireless&&pxOpenWireless()", null) }, 350)
+    }
+
+    /** Izin notifikasi Android 13+ untuk fitur Wireless Debugging (diminta saat tombolnya ditekan). */
+    fun askNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= 33) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), WirelessDebug.REQ_NOTIF)
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == WirelessDebug.REQ_NOTIF)
+            WirelessDebug.onPermissionResult(this, grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED)
     }
 
     /** Dipakai BlazeBridge.nativeSplash(): true bila logo native yang menangani layar pembuka. */
@@ -142,7 +188,10 @@ class MainActivity : Activity() {
     private fun pushInsets() {
         if (!::web.isInitialized) return
         val (t, r, b, l) = insets.toList()
-        web.evaluateJavascript("window.pxInsets&&pxInsets($t,$r,$b,$l)", null)
+        // Lebar layar dalam dp (berubah saat DPI diganti): halaman menskalakan diri bila < 360dp
+        val d = resources.displayMetrics.density
+        val wdp = if (web.width > 0) web.width / d else resources.configuration.screenWidthDp.toFloat()
+        web.evaluateJavascript("window.pxFitVp&&pxFitVp($wdp);window.pxInsets&&pxInsets($t,$r,$b,$l)", null)
     }
 
     /** Kirim status "Hapus animasi" Android ke halaman (Reduce Motion). */
@@ -152,7 +201,7 @@ class MainActivity : Activity() {
     }
 
     private fun push() {
-        web.evaluateJavascript("window.pxShz&&pxShz(BlazeCore.shizukuActive());window.pxAdb&&pxAdb(BlazeCore.adbStatus());window.pxPerm&&pxPerm(BlazeCore.perms());window.pxDpiSync&&pxDpiSync()", null)
+        web.evaluateJavascript("window.pxShz&&pxShz(BlazeCore.shizukuActive());window.pxAdb&&pxAdb(BlazeCore.adbStatus());window.pxPerm&&pxPerm(BlazeCore.perms());window.pxWl&&pxWl(BlazeCore.wlState());window.pxDpiSync&&pxDpiSync()", null)
     }
 
     override fun onConfigurationChanged(c: Configuration) {
@@ -196,6 +245,7 @@ class MainActivity : Activity() {
         AdbState.listener = null
         ShizukuHelper.listener = null
         DisplayCtl.listener = null
+        WirelessState.listener = null
         ui.removeCallbacksAndMessages(null)
         splash?.release(); splash = null
         if (::web.isInitialized) {

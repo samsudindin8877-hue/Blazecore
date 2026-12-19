@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ikon notifikasi Blaze Core: huruf B (bentuk sama dengan ic_fg.xml / logo peluncur), dipusatkan di kanvas 24dp.
+     Ikon status bar Android harus monokrom (hanya kanal alpha yang dipakai), jadi warnanya putih polos.
+     B pada ic_fg.xml berpusat di (54,54) dalam kanvas 108; group menggeser pusat itu ke (32,32) di kanvas 64. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="64" android:viewportHeight="64">
+    <group android:translateX="-22" android:translateY="-22">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M79.97,38.74 49.21,38.98 37.04,48.37 31.79,52.69 45.96,52.11 28.00,69.23 60.39,68.99 77.47,55.31 62.15,55.36zM45.64,60.88 49.42,57.58 60.04,57.63 56.79,60.83zM52.49,50.29 56.01,46.80 63.35,46.93 59.99,50.26z"/>
+    </group>
+</vector>

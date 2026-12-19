@@ -1,7 +1,7 @@
 # Blaze Core — APK uji (sementara)
 
 Ini APK percobaan: tampilan penuh, monitor ROG, Shizuku, ikon game, waktu main, Game Space.
-BELUM aktif: pairing Wireless Debugging (file lengkapnya ada di folder adb_nanti/, belum ikut dikompilasi).
+Wireless Debugging (pairing kode 6 digit + notifikasi native) sudah aktif; butuh Android 11+. Dependensi libadb diambil dari JitPack saat build (butuh internet; build pertama bisa lebih lama).
 
 ## Build tanpa Android Studio (GitHub, gratis)
 1. Buat akun dan repositori baru di github.com (private boleh).

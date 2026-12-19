@@ -1,5 +1,110 @@
 # Catatan Perbaikan Blaze Core Game Tools
 
+## Update 23: ikon aplikasi baru, animasi pembuka video di layar hitam, versi Layanan Pengguna 1.0.0(10)
+**BELUM dikompilasi dan belum dicoba di HP** (tidak ada Android SDK / perangkat di lingkungan pengerjaan). Yang diuji: semua XML resource (parse),
+video hasil olahan (frame didekode ulang dan diperiksa), pratinjau ikon dengan topeng bulat dan kotak membulat. Kotlin hanya ditinjau manual:
+jalankan build GitHub lalu lihat log bila ada galat.
+
+### A. Ikon aplikasi (gambar 1000733879.jpg)
+- `drawable/ic_fg.xml`: huruf B putih, titik-titiknya dijejak dari gambar (1932 px) lalu diskala ke kanvas 108dp dan diperkecil 94% terhadap pusat
+  supaya ujung huruf tidak terpotong topeng ikon bulat. Dipakai juga sebagai lapisan monokrom (ikon bertema Android 13+).
+- `drawable/ic_launcher_bg.xml` (baru): latar gradasi biru, kiri bawah `#01143C` ke kanan atas `#003EAB` (warna diukur dari gambar).
+- `mipmap-anydpi-v26/ic_launcher.xml`: latar sekarang `@drawable/ic_launcher_bg`.
+- `values/colors.xml`: `ic_bg` jadi `#000000`. Warna ini tinggal dipakai sebagai latar jendela (windowBackground), supaya peralihan dari layar sistem ke animasi pembuka mulus hitam.
+- Ikon notifikasi (`ic_stat_blaze.xml`) tidak diubah: bentuk B-nya sudah sama.
+
+### B. Animasi pembuka (video 1000733880.mp4) di layar hitam
+- Video asli berlatar hijau (chroma). Diolah: dipotong rapat di sekitar logo, hijau dihapus (chroma key + despill ringan), ditempel di atas hitam murni,
+  audio dibuang (aslinya senyap), diskala 1250x480, 60 fps, H.264 (±410 KB). Berkas: `res/raw/blaze_intro.mp4`.
+- `logo/LogoSplash.kt` ditulis ulang: layar hitam penuh + `TextureView` + `MediaPlayer`, video diputar SEKALI di tengah layar.
+  Lebar area video = 70% sisi terpendek layar (maks 440dp); ubah `SIZE_FRACTION` bila ingin lebih besar / kecil.
+- Memudar (0,41 dtk) setelah video selesai DAN halaman web sudah tampil, dengan jeda 0,35 dtk di frame terakhir (logo lengkap).
+  Jaring pengaman 8 detik. Bila video gagal diputar, layar hitam langsung dianggap selesai dan aplikasi tetap terbuka normal.
+- "Hapus animasi" Android aktif: tetap tanpa animasi pembuka (tidak berubah). API `attach()` / `start()` / `release()` dan `MainActivity` tidak berubah.
+- `BlazeLogoView` / `LogoPaths` / `LogoStyle` dibiarkan (tidak dipakai lagi oleh splash; `LogoStyle` masih dipakai `BlazeBridge`).
+
+### C. Versi
+- Kartu **Layanan Pengguna**: `VER 1.3.1` menjadi `VER 1.0.0(10)` (`assets/index.html`).
+- `app/build.gradle.kts`: `versionName = "1.0.0"`, `versionCode = 10` (sebelumnya `1.0-uji` / 1), supaya angka di APK sama dengan yang tampil.
+- Teks "Versi 1.0.0" di bagian Informasi Sistem sengaja tidak disentuh.
+
+## Update 22: animasi KELUAR layer setengah layar + penyempurnaan animasi Game Space
+**BELUM dikompilasi dan belum dicoba di HP** (tidak ada Android SDK / browser di lingkungan pengerjaan). Yang diuji: sintaks semua script (Node),
+logika carousel (geser, snap, efek tekan, tombol pengaturan kartu) dengan DOM tiruan di Node, dan kurva easing dihitung numerik.
+Hanya `assets/index.html` yang diubah (blok `<style id="px-exit">` dan `<script id="px-exit-js">` baru + beberapa baris kecil). Tidak ada perubahan Kotlin.
+
+### A. Keluar layer (hanya saat keluar; animasi masuk, layout, ukuran card, navigasi tidak disentuh)
+- Berlaku untuk semua layer: Pengaturan, Bahasa, Detail Game, Tambah Game (`.bs`), Pusat Aktivasi (`.sheet`), dan Pusat Kontrol di Game Space (`.cc`).
+- Layer turun bertahap (ease-in-out `cubic-bezier(.42,0,.58,1)`, 420 ms). Opacity memudar mengikuti gerak (kurva `.5,.1,.8,.8`, 220 ms, tunda 20 ms):
+  hasil hitung numerik, opacity mencapai 0 saat layer sudah menempuh sekitar 60% jarak (kira-kira setengah), sisanya turun di luar pandangan. Hanya transform + opacity.
+- Layer sebelumnya kembali dengan fade-in: scrim (latar gelap) memudar serempak 400 ms. Pusat Aktivasi (layar penuh, tanpa scrim) memakai "veil" tipis
+  (`window.pxVeil`) di bawah layer, jadi halaman di baliknya muncul dari gelap ke terang tanpa menyentuh halaman itu.
+- Pusat Kontrol: kotak panelnya sangat tinggi (`bottom:-200vmax`), jadi transisi biasa tidak bisa halus. Keluar memakai keyframes `pxXoT/pxXoO` (kelas `.pxo`)
+  dengan jarak = tinggi panel yang terlihat. Titik awal diambil dari posisi saat ini, jadi aman bila ditutup saat panel masih masuk. Animasi MASUK tetap persis seperti sebelumnya.
+- Tombol Back Android, tombol X, ketuk latar, Escape: semua tetap lewat fungsi tutup yang sama (`pxBack`, `closeB`, `closeSheet`, `pxCcClose`), hanya animasinya yang berbeda.
+- "Hapus animasi" Android / reduced-motion: tanpa animasi keluar (langsung tertutup).
+- Tambahan kecil: `overscroll-behavior-y:contain` pada layer agar scroll di dalamnya tidak merembet ke halaman di bawah.
+- Game Space sendiri (layar penuh, diputar ke lanskap oleh native) sengaja TIDAK diberi slide-down; keluarnya tetap fade seperti sebelumnya.
+
+### B. Game Space
+- Geser kartu: carousel update 19 (Pointer Events 1:1, rubber-band, spring kritis) sudah mengikuti jari dan tidak diubah.
+- Efek tekan: kartu game menyusut ringan (x0,972) ke tengah kartu, ~45 ms tekan dan ~95 ms lepas (eksponensial bebas-framerate). Dilepas otomatis saat mulai digeser;
+  tombol pengaturan di kartu tetap memakai efek tombolnya sendiri.
+- Depth: latar tiap kartu bergeser lebih lambat dari kartunya (parallax maks. 14 px, masih di dalam bleed 24 px), hanya transform.
+- Transisi antar-halaman (tab) Game Space: panel kanan masuk dengan geser + fade (arah mengikuti urutan tab, 340 ms) dan keluar dengan geser + fade (200 ms) saat kembali ke Beranda, serempak dengan kartu samping yang muncul lagi.
+- Scroll halaman utama tidak diubah (sudah native + smooth rAF untuk mouse/keyboard).
+
+## Update 21: tampilan tidak menumpuk di DPI besar + Smart DPI Custom 199-900
+**BELUM dikompilasi / dicoba di HP.** Diuji: sintaks seluruh JS dan simulasi skrip penskalaan di lebar 411 sampai 128 dp (Node).
+- **Penyebab menumpuk**: DPI naik -> lebar layar dalam CSS px mengecil (mis. 720 px pada 350 DPI = 329 px; pada 900 DPI = 128 px), sedangkan tata letak
+  didesain untuk >= 360 px.
+- **Perbaikan**: lebar tata letak dikunci minimum 360 px. Bila layar lebih sempit, seluruh halaman (teks, kartu, ikon, Game Space) diskalakan turun
+  sebesar `lebar_dp / 360` lewat `<meta viewport width=360>`, jadi susunannya sama persis seperti di layar 360 dp, hanya lebih kecil. Layar >= 360 dp tidak berubah sama sekali.
+  Skrip di `<head>` (`pxFitVp`, `pxInsets`, `pxScale`); inset status/navigation bar dibagi skala supaya tetap tepat di tepi layar.
+- Native: `MainActivity` mengaktifkan `useWideViewPort` (syarat agar meta viewport dihormati) dan mengirim lebar dp tiap ukuran/DPI berubah (termasuk setelah Smart DPI Custom menerapkan DPI).
+- **Smart DPI Custom**: batas DPI kini **199 sampai 900** (sebelumnya 360-900): `DisplayCtl.D_MIN` dan `dpLim()`. Lebar/tinggi tidak berubah.
+- Catatan: DPI sangat tinggi membuat tampilan sangat kecil (skala = lebar dp / 360); DPI sangat rendah membuat layar sangat luas. Tombol Reset tetap ada di kartu yang sama.
+
+## Update 20: Notifikasi native Wireless Debugging + pairing nyata
+**BELUM dikompilasi dan belum dicoba di HP** (tidak ada Android SDK / perangkat di lingkungan pengerjaan). Yang diuji: logika pembuat sertifikat
+(Java + OpenSSL), seluruh JS di `index.html` (sintaks + `pxOpenWireless`/`pxWl` dengan DOM tiruan), XML resource, keseimbangan kurung Kotlin.
+Kotlin hanya ditinjau manual: jalankan build GitHub lalu lihat log bila ada galat.
+
+### Temuan awal
+Tombol "Buka Wireless Debugging" (`#wlOpen`) sebelumnya hanya membuka Opsi Developer + toast "Pairing ADB belum aktif". Pairing belum ada
+(kodenya menunggu di `adb_nanti/`). Agar notifikasi terhubung ke proses yang benar-benar berjalan, pairing + koneksi ADB ikut dibuat aktif.
+Folder `adb_nanti/` dihapus: isinya kini kode aktif di `adb/`.
+
+### Alur (semua nyata, tidak ada simulasi)
+1. Tombol ditekan -> `BlazeCore.apply('wl_start')` -> `WirelessDebug.onButton`. Ini SATU-SATUNYA pemicu notifikasi (tidak ada yang muncul saat aplikasi dibuka).
+2. Izin notifikasi Android 13+: diminta saat tombol ditekan. Ditolak / notifikasi atau channel dimatikan -> toast + membuka pengaturan notifikasi aplikasi.
+3. `WirelessPairingService` (foreground service, tipe `specialUse`) menampilkan notifikasi dan mencari layanan pairing HP ini lewat mDNS
+   (`_adb-tls-pairing._tcp`, hanya ada selama layar "Pasangkan perangkat dengan kode pairing" tampil). Opsi Developer dibuka bersamaan.
+4. Pengguna mengetik 6 digit kode di kolom notifikasi (RemoteInput), jadi layar kode di Pengaturan tidak perlu ditutup (kodenya hangus bila ditutup).
+5. Pairing sungguhan lewat libadb (SPAKE2 + TLS), lalu sambung ke ADB over TLS dan dibuktikan dengan menjalankan `echo`. Baru setelah itu
+   `AdbState` = ok (LV3, `ShellHub` aktif untuk FPS / DPI) dan notifikasi menjadi **Connected**.
+
+### Notifikasi
+- Judul `Blaze Core — Wireless Debugging`; isi `Masukkan kode pairing untuk menghubungkan perangkat dengan Blaze Core.` (diperluas: langkah singkat + status deteksi layar kode).
+- Ikon kecil = huruf B Blaze Core (`res/drawable/ic_stat_blaze.xml`, bentuk sama dengan ikon peluncur, monokrom 24dp), warna aksen `blaze_notif` (#FF3A1D).
+- Aksi: **Masukkan kode** (kolom ketik), **Buka Blaze Core** (juga bila notifikasi diketuk) -> membuka aplikasi langsung di Pusat Aktivasi > Pairing Manual > Wireless (`pxOpenWireless()`), **Batal**.
+- Status: Menunggu kode -> Memasangkan -> Menyambungkan -> **Connected**. Gagal: kode salah / layar kode tertutup / tidak merespons (kolom kode tetap ada untuk mencoba lagi),
+  waktu habis (5 menit tanpa aktivitas), pairing berhasil tetapi gagal tersambung, Android < 11 (tidak didukung). **Dibatalkan**: tombol Batal, atau notifikasi digeser (Android 14+).
+  Status akhir bisa digeser dan hilang sendiri (Connected 60 dtk, dibatalkan 30 dtk).
+- Label `#wlTag` di kartu Wireless ikut menampilkan status (`window.pxWl`). Desain/tata letak UI lain tidak diubah.
+
+### File
+Baru: `adb/WirelessPairingService.kt`, `WirelessDebug.kt`, `WirelessAdb.kt`, `PxAdbManager.kt`, `SelfSignedCert.kt`, `MdnsFinder.kt`, `WirelessState.kt`, `res/drawable/ic_stat_blaze.xml`.
+Diubah: `AdbStub.kt` (`AdbShell` memilih Wireless lalu TCP/IP; `DevOptions.open` menyorot baris Wireless debugging), `BlazeBridge.kt` (`wl_start`, `wlState`),
+`MainActivity.kt` (heartbeat kini lewat `AdbShell`; sebelumnya hanya `AdbTcp` sehingga koneksi Wireless akan dianggap putus; `onNewIntent`; hasil izin), `AndroidManifest.xml` (service),
+`index.html` (handler tombol, `pxOpenWireless`, `pxWl`, terjemahan), `colors.xml`, `settings.gradle.kts` (JitPack, hanya `com.github.*`), `app/build.gradle.kts`.
+Dependensi baru: `com.github.MuntashirAkon:libadb-android:3.1.1` (JitPack) dan `org.conscrypt:conscrypt-android:2.5.3`.
+
+### Hal yang perlu dicoba di HP
+Android 11+ dan Wi-Fi. Tekan tombol -> notifikasi muncul -> Opsi Developer > Wireless debugging (nyalakan) > Pasangkan dengan kode pairing -> tarik notifikasi, ketik kode, ketuk kirim.
+Pairing memakai host `127.0.0.1` + port dari mDNS (cara Shizuku); bila ada HP yang menolak, itu titik pertama untuk diperiksa (`WirelessPairingService.hostCandidates`).
+Build pertama bisa lebih lama / perlu diulang sekali karena JitPack membangun library saat pertama diminta.
+
 ## Update 19: Game Space carousel (mengikuti video referensi), latar/aksen per game, layer 9 titik, ikon Profil Pengguna
 **BELUM dikompilasi sebagai APK dan belum dicoba di HP** (tidak ada Android SDK di lingkungan pengerjaan). Yang sudah diuji: sintaks semua script,
 dan seluruh alur UI di Chromium dengan stub `BlazeCore` + ikon tiruan (lanskap 2400x1080, potret 393/360 px): swipe sentuh, flick, snap, tombol 9 titik.

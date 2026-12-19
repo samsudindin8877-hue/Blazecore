@@ -22,7 +22,7 @@ import kotlin.concurrent.thread
 object DisplayCtl {
     private const val PREF = "display_cfg"
     const val W_MIN = 720; const val W_MAX = 2000
-    const val D_MIN = 360; const val D_MAX = 900
+    const val D_MIN = 199; const val D_MAX = 900
     const val H_MIN = 640; const val H_MAX = 4800
 
     /** Dipasang MainActivity: kirim JSON hasil ke halaman web (window.pxDisp). */
